@@ -87,6 +87,32 @@ class Router
             return;
         }
 
+        // Match dynamic routes with {param}
+        foreach ($map as $routeUri => $routeData) {
+            if (!str_contains($routeUri, '{')) continue;
+
+            $pattern = preg_replace('/\{([a-zA-Z0-9_]+)\}/', '(?P<$1>[^/]+)', $routeUri);
+            $pattern = '#^' . $pattern . '$#';
+
+            if (preg_match($pattern, $uri, $matches)) {
+                $params = [];
+                foreach ($matches as $k => $v) {
+                    if (is_string($k)) {
+                        $params[$k] = $v;
+                        $_GET[$k]   = $v;
+                    }
+                }
+
+                $action     = is_array($routeData) && isset($routeData['action']) ? $routeData['action'] : $routeData;
+                $middleware = is_array($routeData) && isset($routeData['middleware']) ? $routeData['middleware'] : [];
+
+                self::runMiddleware($middleware, function() use ($action, $params) {
+                    self::callAction($action, $params);
+                });
+                return;
+            }
+        }
+
         // POST fallback → try GET (e.g. browser typing /api/login directly)
         if ($method === 'POST') {
             $fallback = self::$routes['GET'][$uri] ?? null;
@@ -189,17 +215,17 @@ class Router
 
     // ── Internal ─────────────────────────────────────────────
 
-    private static function callAction(array|callable $action): void
+    private static function callAction(array|callable $action, array $params = []): void
     {
         if (is_callable($action)) {
-            $action();
+            $action(...array_values($params));
             return;
         }
         [$controller, $method] = $action;
-        self::call($controller, $method);
+        self::call($controller, $method, $params);
     }
 
-    private static function call(string $controller, string $action): void
+    private static function call(string $controller, string $action, array $params = []): void
     {
         $candidates = [
             "app/controllers/{$controller}.php",
@@ -212,7 +238,7 @@ class Router
         foreach ($candidates as $file) {
             if (file_exists($file)) {
                 require_once $file;
-                (new $controller())->$action();
+                (new $controller())->$action(...array_values($params));
                 return;
             }
         }

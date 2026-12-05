@@ -27,3 +27,7 @@ node_modules/
 
 # Composer
 composer.lock
+
+# Shared hosting deploy
+public/assets/
+

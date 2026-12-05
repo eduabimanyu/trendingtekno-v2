@@ -5,6 +5,9 @@ class DashboardController extends Controller
     public function index()
     {
         require_once 'app/models/User.php';
+        require_once 'app/models/Post.php';
+        require_once 'app/models/Category.php';
+
         $userModel   = new User();
         $allUsers    = $userModel->getAll();
         $totalUsers  = count($allUsers);
@@ -15,13 +18,25 @@ class DashboardController extends Controller
         ));
         $recentUsers = array_slice($allUsers, 0, 5);
 
+        // CMS Metrics
+        $postModel       = new Post();
+        $catModel        = new Category();
+        $totalPosts      = $postModel->count();
+        $publishedPosts  = $postModel->count(['status' => 'published']);
+        $totalCategories = count($catModel->getAll());
+        $recentPosts     = $postModel->getAll([], 5, 0);
+
         $this->admin('admin/dashboard', [
-            'title'        => 'Dashboard',
-            'totalUsers'   => $totalUsers,
-            'activeUsers'  => $activeUsers,
-            'inactiveUsers'=> $inactiveUsers,
-            'newThisMonth' => $newThisMonth,
-            'recentUsers'  => $recentUsers,
+            'title'           => 'Dashboard',
+            'totalUsers'      => $totalUsers,
+            'activeUsers'     => $activeUsers,
+            'inactiveUsers'   => $inactiveUsers,
+            'newThisMonth'    => $newThisMonth,
+            'recentUsers'     => $recentUsers,
+            'totalPosts'      => $totalPosts,
+            'publishedPosts'  => $publishedPosts,
+            'totalCategories' => $totalCategories,
+            'recentPosts'     => $recentPosts,
         ]);
     }
 

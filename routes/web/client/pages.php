@@ -1,10 +1,28 @@
 <?php
 
 // ── Client / Public Page Routes ───────────────────────────────
-Router::get('',        ['HomeController',    'index']);
-Router::get('about',   ['HomeController',    'about']);
-Router::get('docs',    ['HomeController',    'docs']);
-Router::get('blog',    ['HomeController',    'blog']);
-Router::get('profile', ['ProfileController', 'index']);
-Router::get('terms',   ['LegalController',   'terms']);
-Router::get('privacy', ['LegalController',   'privacy']);
+Router::get('',               ['HomeController',  'index']);
+Router::get('post/{slug}',     ['HomeController',  'single']);
+Router::get('category/{slug}', ['HomeController',  'category']);
+Router::get('tag/{slug}',      ['HomeController',  'tag']);
+Router::get('search',          ['HomeController',  'search']);
+
+Router::get('about',           ['HomeController',  'about']);
+Router::get('terms',           ['LegalController', 'terms']);
+Router::get('privacy',         ['LegalController', 'privacy']);
+
+// Profile redirect helper
+Router::get('profile', function() {
+    if (!Auth::check()) {
+        Router::redirect('login');
+    }
+    $u = Session::get('user');
+    $role = $u['role'] ?? 'user';
+    if ($role === 'superadmin') {
+        Router::redirect('superadmin/profile');
+    } elseif (in_array($role, ['admin', 'editor'])) {
+        Router::redirect('admin/profile');
+    } else {
+        Router::redirect('app/profile');
+    }
+});

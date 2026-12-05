@@ -6,6 +6,23 @@ class Controller
     public function client($view, $data = [])
     {
         extract($data);
+
+        // Aktif iklan tersedia di semua halaman client untuk slot beranda/sidebar.
+        if (!isset($adsByPlacement)) {
+            if (!class_exists('Ad')) {
+                require_once 'app/models/Ad.php';
+            }
+            $adsByPlacement = (new Ad())->getActiveGrouped();
+        }
+
+        // Menu aktif untuk navbar/footer (fallback ke hardcode jika tabel kosong).
+        if (!isset($menusByLocation)) {
+            if (!class_exists('Menu')) {
+                require_once 'app/models/Menu.php';
+            }
+            $menusByLocation = (new Menu())->getActiveGrouped();
+        }
+
         include 'app/views/layouts/client/header.php';
         include "app/views/$view.php";
         include 'app/views/layouts/client/footer.php';

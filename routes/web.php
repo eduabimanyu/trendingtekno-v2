@@ -22,6 +22,7 @@ require_once 'routes/web/auth/oauth.php';
 
 // Client / Public
 require_once 'routes/web/client/pages.php';
+require_once 'routes/web/client/ajax.php';
 
 // Super Admin
 require_once 'routes/web/superadmin/pages.php';

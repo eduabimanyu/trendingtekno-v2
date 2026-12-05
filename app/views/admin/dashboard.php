@@ -1,9 +1,13 @@
 <?php
-$totalUsers    = $totalUsers    ?? 0;
-$activeUsers   = $activeUsers   ?? 0;
-$inactiveUsers = $inactiveUsers ?? 0;
-$newThisMonth  = $newThisMonth  ?? 0;
-$recentUsers   = $recentUsers   ?? [];
+$totalUsers      = $totalUsers      ?? 0;
+$activeUsers     = $activeUsers     ?? 0;
+$inactiveUsers   = $inactiveUsers   ?? 0;
+$newThisMonth    = $newThisMonth    ?? 0;
+$recentUsers     = $recentUsers     ?? [];
+$totalPosts      = $totalPosts      ?? 0;
+$publishedPosts  = $publishedPosts  ?? 0;
+$totalCategories = $totalCategories ?? 0;
+$recentPosts     = $recentPosts     ?? [];
 
 // Dummy data
 $revenueData = [18, 32, 27, 45, 38, 52, 61, 47, 70, 65, 80, 74];
@@ -112,6 +116,36 @@ $colorMap = [
             </svg>
         </div>
         <?php endforeach; ?>
+    </div>
+
+    <!-- CMS Quick Overview Banner -->
+    <div class="bg-gradient-to-r from-blue-900 to-indigo-900 rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-500/30 text-blue-200 text-xs font-semibold uppercase tracking-wider mb-2">
+                <svg class="w-3.5 h-3.5 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> TrendingTekno CMS v2
+            </div>
+            <h2 class="text-xl font-bold">Kelola Portal Berita Teknologi</h2>
+            <p class="text-sm text-blue-200 mt-1 max-w-xl">
+                Tulis artikel terbaru, ulas gadget terkini, atau atur rubrik kategori untuk pembaca setia portal.
+            </p>
+            <div class="flex items-center gap-6 mt-4 text-xs text-blue-200">
+                <div><span class="text-lg font-bold text-white"><?= number_format($totalPosts) ?></span> Berita</div>
+                <div class="w-px h-4 bg-blue-700"></div>
+                <div><span class="text-lg font-bold text-white"><?= number_format($publishedPosts) ?></span> Tayang</div>
+                <div class="w-px h-4 bg-blue-700"></div>
+                <div><span class="text-lg font-bold text-white"><?= number_format($totalCategories) ?></span> Kategori</div>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="<?= BASE_URL ?>/admin/posts/create"
+                class="h-10 px-5 bg-white hover:bg-blue-50 text-blue-950 font-semibold text-sm rounded-xl shadow-md transition-all inline-flex items-center gap-2">
+                <svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg> Tulis Berita
+            </a>
+            <a href="<?= BASE_URL ?>/admin/posts"
+                class="h-10 px-4 bg-blue-800/60 hover:bg-blue-800 text-white font-medium text-sm rounded-xl border border-blue-700 transition-colors inline-flex items-center">
+                Semua Berita
+            </a>
+        </div>
     </div>
 
     <!-- Charts row -->

@@ -14,6 +14,27 @@ $navGroups = [
         ],
     ],
     [
+        'label' => 'CMS Portal',
+        'items' => [
+            ['uri' => 'admin/posts', 'label' => 'Semua Berita',
+             'icon' => 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z'],
+            ['uri' => 'admin/posts/create', 'label' => 'Tulis Berita',
+             'icon' => 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z'],
+            ['uri' => 'admin/categories', 'label' => 'Kategori',
+             'icon' => 'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z'],
+            ['uri' => 'admin/tags', 'label' => 'Tag & Topik',
+             'icon' => 'M7 20l4-16m2 16l4-16M6 9h14M4 15h14'],
+            ['uri' => 'admin/comments', 'label' => 'Komentar',
+             'icon' => 'M8 10h8m-8 4h5m-9 7l3.5-3.5H18a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v10a2 2 0 002 2h.5z'],
+            ['uri' => 'admin/ads', 'label' => 'Banner & Iklan',
+             'icon' => 'M11 5.5v13l8-6.5-8-6.5zM6 5v14M3 8v8'],
+            ['uri' => 'admin/menus', 'label' => 'Manajemen Menu',
+             'icon' => 'M4 6h16M4 12h16M4 18h16'],
+            ['uri' => 'admin/settings', 'label' => 'Pengaturan Situs',
+             'icon' => 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065zM15 12a3 3 0 11-6 0 3 3 0 016 0z'],
+        ],
+    ],
+    [
         'label' => 'Management',
         'items' => [
             ['uri' => 'admin/users', 'label' => 'Users',
@@ -147,7 +168,7 @@ $navGroups = [
 
             <div class="space-y-0.5">
                 <?php foreach ($group['items'] as $item):
-                    $active = ($currentUri === $item['uri']);
+                    $active = ($currentUri === $item['uri'] || ($item['uri'] === 'admin/posts' && str_starts_with($currentUri, 'admin/posts')));
                 ?>
                 <a href="<?= BASE_URL ?>/<?= $item['uri'] ?>" @click="if (isMobile) sidebarOpen = false"
                     class="group relative flex items-center gap-3 px-2 py-2 rounded-md text-sm transition-colors duration-150
@@ -252,7 +273,7 @@ $navGroups = [
                 <p class="text-xs text-zinc-400 truncate" data-user-email><?= htmlspecialchars($u['email'] ?? '') ?></p>
             </div>
 
-            <a href="<?= BASE_URL ?>/profile"
+            <a href="<?= BASE_URL ?>/admin/profile"
                 class="flex items-center gap-2.5 px-3 py-1.5 text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
                 <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2"
                     viewBox="0 0 24 24">

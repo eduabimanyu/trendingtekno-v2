@@ -2,8 +2,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#18181b">
 <meta name="csrf-token" content="<?= defined('CSRF_TOKEN') ? CSRF_TOKEN : '' ?>">
-<title><?= htmlspecialchars($title ?? APP_NAME) ?> — <?= APP_NAME ?></title>
+<title><?= htmlspecialchars($title ?? APP_NAME) ?></title>
+<meta name="description" content="<?= htmlspecialchars($metaDesc ?? 'TrendingTekno - Portal Berita & Tren Teknologi Terkini') ?>">
+<?php if (!empty($metaKeys)): ?><meta name="keywords" content="<?= htmlspecialchars($metaKeys) ?>"><?php endif; ?>
+<meta property="og:title" content="<?= htmlspecialchars($title ?? APP_NAME) ?>">
+<meta property="og:description" content="<?= htmlspecialchars($metaDesc ?? 'TrendingTekno - Portal Berita & Tren Teknologi Terkini') ?>">
+<?php if (!empty($metaThumb)): ?>
+<meta property="og:image" content="<?= htmlspecialchars($metaThumb) ?>">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="<?= htmlspecialchars($metaThumb) ?>">
+<?php endif; ?>
 <link rel="icon" type="image/svg+xml" href="<?= BASE_URL ?>/public/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,300..800&family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
 <script>if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark');</script>
 <script>
     // Global Frontend Error Boundary
@@ -69,9 +81,19 @@
     console.warn = tempWarn;
     tailwind.config = {
         darkMode: 'class',
-        <?php if (!empty($tailwindConfig)): ?>
-        theme: { extend: { colors: { primary: <?= json_encode($tailwindConfig) ?> } } }
-        <?php endif; ?>
+        theme: {
+            extend: {
+                fontFamily: {
+                    sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                    heading: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                    display: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    dmsans: ['"DM Sans"', 'sans-serif'],
+                },
+                <?php if (!empty($tailwindConfig)): ?>
+                colors: { primary: <?= json_encode($tailwindConfig) ?> }
+                <?php endif; ?>
+            }
+        }
     };
 </script>
 <script defer src="https://unpkg.com/@alpinejs/intersect@3.x.x/dist/cdn.min.js"></script>
