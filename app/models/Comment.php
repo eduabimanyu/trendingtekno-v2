@@ -122,6 +122,32 @@ class Comment extends Model
         return $counts;
     }
 
+    /**
+     * Jumlah komentar per bulan untuk sparkline dashboard (N bulan terakhir)
+     */
+    public function getMonthlyCounts(int $months = 12): array
+    {
+        $keys  = [];
+        $base  = strtotime(date('Y-m-01'));
+        for ($i = $months - 1; $i >= 0; $i--) {
+            $keys[] = date('Y-m', strtotime("-$i month", $base));
+        }
+        $counts = array_fill_keys($keys, 0);
+
+        $stmt = $this->db->prepare(
+            "SELECT DATE_FORMAT(created_at, '%Y-%m') AS m, COUNT(*) AS c
+             FROM `comments` WHERE created_at >= ? GROUP BY m"
+        );
+        $stmt->execute([date('Y-m-01', strtotime('-' . ($months - 1) . ' month'))]);
+        foreach ($stmt->fetchAll() as $row) {
+            if (isset($counts[$row['m']])) {
+                $counts[$row['m']] = (int) $row['c'];
+            }
+        }
+
+        return array_values($counts);
+    }
+
     public function updateStatus(int $id, string $status): bool
     {
         if (!array_key_exists($status, self::STATUSES)) {
