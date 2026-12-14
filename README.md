@@ -1,662 +1,324 @@
 <div align="center">
 
-![Version](https://img.shields.io/badge/version-1.1.4-4F46E5?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-2.0_CMS-4F46E5?style=for-the-badge)
 ![PHP](https://img.shields.io/badge/PHP-8.0+-777BB4?style=for-the-badge&logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-5.7+-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
 ![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-3.x-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
 ![Alpine.js](https://img.shields.io/badge/Alpine.js-3.x-8BC0D0?style=for-the-badge&logo=alpine.js&logoColor=white)
-![jQuery](https://img.shields.io/badge/jQuery-3.7.1-0769AD?style=for-the-badge&logo=jquery&logoColor=white)
 ![REST API](https://img.shields.io/badge/REST_API-JSON-FF6B6B?style=for-the-badge&logo=postman&logoColor=white)
 ![PHPUnit](https://img.shields.io/badge/PHPUnit-11.x-3F9142?style=for-the-badge&logo=php&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-77%20passing-22C55E?style=for-the-badge)
+![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)
 
-# 🚀 Vanilla PHP MVC Starter Kit
+# 📰 TrendingTekno CMS v2
 
-### A clean PHP 8+ MVC boilerplate with a structured `js/` layer, split route files, super admin + admin panels, session auth with live password strength validation, role-based routing, OAuth (Google + GitHub), flash toast system, AJAX fetch helpers, Alpine.js reactive UI, Tailwind CSS, and PHPUnit — zero frameworks, zero fluff.
+**Portal berita & tren teknologi** — CMS berbasis Vanilla PHP MVC tanpa framework:
+artikel, kategori, tag, komentar, banner iklan, menu dinamis, panel admin/super admin,
+SEO lengkap (sitemap dinamis + canonical/OG), REST API, dan autentikasi session + OAuth.
 
-[⭐ Star on GitHub](https://github.com/rodrigomarcelo643/php-vanilla-mvc-starterkit) · [📖 Docs](#️-installation) · [🧪 Tests](#-testing)
+[🐙 GitHub](https://github.com/eduabimanyu/trendingtekno-v2) · [📖 Instalasi](#-instalasi-lokalisasi) · [🔍 SEO](#-seo--sitemap) · [🧪 Testing](#-testing)
 
 </div>
 
 ---
 
-## 📌 About
+## 📌 Tentang
 
-**Vanilla PHP MVC Starter Kit** is a lightweight, zero-framework boilerplate for developers who want a clean starting point without the overhead of Laravel or Symfony. Built on pure PHP 8+, it ships with a hand-rolled MVC architecture, session-based authentication, role-based routing, and a full admin panel — all wired up and ready to go.
+**TrendingTekno CMS v2** adalah aplikasi portal berita yang dibangun di atas
+[Vanilla PHP MVC Starter Kit](https://github.com/rodrigomarcelo643/php-vanilla-mvc-starterkit)
+(karya **MarDev**), lalu dikembangkan menjadi CMS berita lengkap:
 
-The frontend uses Tailwind CSS and Alpine.js via CDN, so there's no build pipeline to configure. AJAX helpers, avatar uploads, password reset flow, and a responsive multi-panel layout (super admin, admin, app, client) are included out of the box.
+- **Situs publik** — beranda, halaman artikel (`/post/{slug}`), arsip kategori & tag,
+  pencarian, komentar dengan captcha, halaman about/terms/privacy, menu & banner iklan dinamis.
+- **Panel Admin** — dashboard metrik nyata (total berita, views, komentar menunggu,
+  tren publikasi, status berita, artikel per kategori, berita terpopuler, aktivitas terakhir),
+  CRUD artikel (draft/tayang/arsip, featured & trending, saran SEO otomatis), kategori,
+  tag, moderasi komentar, iklan, menu, pengguna, dan pengaturan situs.
+- **Panel Super Admin** — kelola akun admin dan overview seluruh pengguna.
+- **Autentikasi** — session-based (login, register, lupa/reset password, avatar),
+  role-based routing, serta OAuth **Google + GitHub** (opsional).
+- **SEO** — `sitemap.xml` dinamis, `robots.txt`, tag `canonical`, `og:url`, `og:type`,
+  `og:image` absolut. Panduan lengkap: [`PANDUAN_SEO_SITEMAP.txt`](PANDUAN_SEO_SITEMAP.txt).
+- **REST API** — endpoint `/api/*` (JSON) untuk konsumsi eksternal.
+- **Zero framework** — struktur MVC transparan (Router, Model, Controller, Middleware)
+  yang memudahkan transisi ke Laravel.
 
-Backed by PHPUnit with 77 tests across unit and feature suites, GitHub Actions workflows for linting, quality checks, and deployment, and a single SQL file to get your database running in minutes.
+### Stack
 
-**Start building in minutes, not hours.**
-
-### What's included
-
-- **Multi-panel layout** — Super Admin, Admin, App (authenticated users), and Client (public) views
-- **Session authentication** — Login, registration, logout, and password reset out of the box
-- **OAuth login** — Google and GitHub sign-in with auto-prefill registration for new accounts
-- **Role-based routing** — Segregated routes for super admin, admin, app, client, and AJAX calls
-- **Super admin panel** — Highest-privilege panel with admin management, full user CRUD, purple-accented UI
-- **Full admin panel** — Collapsible sidebar, topbar, user management, and data tables
-- **Flash toast system** — `Session::flash()` sets one-time toasts, auto-fired on next page load
-- **AJAX helpers** — Lightweight fetch wrappers for POST/GET with JSON responses
-- **Avatar uploads** — Image preview, crop, and AJAX upload built in
-- **Environment config** — `.env`-driven configuration, no hardcoded credentials
-- **Tailwind CSS + Alpine.js** — Modern UI via CDN, no build step required
-- **Composer managed** — PHPMailer, PHPUnit, and more via a clean `composer.json`
-
----
-
-## 🤔 Why This Over Laravel?
-
-This starter kit is intentionally built **without Laravel** — and that's the point.
-
-### 🎓 Built for Students
-If you are learning PHP for the first time or studying MVC architecture, Laravel's abstractions (Eloquent, Facades, Service Containers) can hide what's actually happening under the hood. This kit exposes everything — the router, the auth system, the database layer — in plain, readable PHP so you can **see exactly how it works**.
-
-> Start here. Understand MVC fundamentals. Then move to Laravel with confidence.
-
-### 🏢 Built for Small to Medium Projects
-Not every project needs the full weight of a framework. This kit is:
-- **Lightweight** — no 30MB+ vendor folder, no service provider bootstrapping on every request
-- **Shared-hosting friendly** — runs on basic Apache/XAMPP/Laragon setups without special server config
-- **Fast to deploy** — one SQL import, one `.env` file, and you're live
-
-### 🚀 A Natural Laravel On-ramp
-
-| This Kit | Laravel Equivalent |
+| Lapisan | Teknologi |
 |---|---|
-| `Router::get()` | `Route::get()` |
-| `php kit make:controller` | `php artisan make:controller` |
-| `php kit db:seed` | `php artisan db:seed` |
-| `php kit migrate` | `php artisan migrate` |
-| `.env` config | `.env` config |
-| Middleware classes | Middleware classes |
-| MVC structure | MVC structure |
-
-The patterns here are intentionally **Laravel-inspired** — so once you understand this kit, transitioning to Laravel feels familiar, not foreign.
-
-### ⚡ When to Use This vs Laravel
-
-| Scenario | Use This Kit | Use Laravel |
-|---|---|---|
-| Learning MVC from scratch | ✅ | ❌ Too much magic |
-| Small business site / portfolio | ✅ | ✅ |
-| Shared hosting (cPanel) | ✅ | ⚠️ Can be tricky |
-| Large enterprise SaaS | ⚠️ | ✅ |
-| Understanding routing internals | ✅ | ❌ Hidden behind framework |
-| Rapid API with auth/queues/etc | ⚠️ | ✅ |
+| Backend | PHP 8.0+ (diuji di 8.2), Vanilla MVC |
+| Database | MySQL 5.7+ / 8.0 (PDO, prepared statements) |
+| Frontend | Tailwind CSS 3 + Alpine.js 3 (CDN, tanpa build step), JavaScript vanilla |
+| Auth | Session, bcrypt, OAuth 2.0 (Google + GitHub) |
+| Mail | PHPMailer (SMTP) |
+| Testing | PHPUnit 11 (unit + feature) |
+| Server | Apache/mod_rewrite (XAMPP/Laragon) atau PHP built-in server |
 
 ---
 
-
-<div align="center">
-
-**Home**
-![Home](public/starter_home.png)
-
-**Sign In**
-![Sign In](public/starter_login.png)
-
-**Sign Up**
-![Sign Up](public/starter_signup.png)
-
-**Forgot Password**
-![Forgot Password](public/starter_forgot_password.png)
-
-**Admin Dashboard**
-![Admin Dashboard](public/starter_admin.png)
-
-**User Panel**
-![User Panel](public/starter_user.png)
-
-</div>
-
-> See the full visual walkthrough in [VISUALS.md](VISUALS.md)
-
----
-
-## 📁 Project Structure
+## 📁 Struktur Proyek
 
 ```
-starterkit/
+trendingtekno-v2/
 ├── app/
-│   ├── config/         # App, database, mail & OAuth config (reads from .env)
-│   ├── controllers/    # MVC controllers
-│   │   ├── auth/       # AuthController, OAuthController, PasswordController, ProfileController
-│   │   └── superadmin/ # SuperAdminDashboardController, SuperAdminAdminController
-│   ├── core/           # Router, Model, Auth, Session (+ flash), Database, Mailer
-│   ├── helpers/        # Global helper functions
-│   ├── models/         # Data models (User, Admin, SuperAdmin, PasswordReset)
-│   └── views/          # Layouts, components & pages (superadmin/admin/app/client/auth)
-├── assets/             # CSS & fonts
-├── database/
-│   └── starter.sql     # Database schema + seed data
-├── js/
-│   ├── admin/          # Admin-specific JS (admin.js, users.js)
-│   ├── ajax.js         # Fetch wrapper (Ajax.post / Ajax.get)
-│   ├── app.js          # Global utilities (toast, alert, setLoading)
-│   ├── auth.js         # Auth form handlers + strength meter
-│   ├── avatar.js       # Avatar upload with drag & drop + XHR progress
-│   ├── logout.js       # Logout confirmation modal
-│   ├── profile.js      # Profile edit + change password handlers
-│   ├── settings.js     # Settings page theme sync
-│   ├── sidebar.js      # Sidebar keyboard shortcut (Ctrl+B)
-│   └── theme.js        # Dark/light mode toggle
+│   ├── config/            # app, database, mail, oauth (membaca .env)
+│   ├── controllers/
+│   │   ├── client/        # HomeController, LegalController, SitemapController, CommentController
+│   │   ├── admin/         # Dashboard, Post, Category, Tag, Comment, Ad, Menu, Setting, User
+│   │   ├── superadmin/    # SuperAdminDashboard, SuperAdminAdmin, SuperAdminUser
+│   │   ├── auth/          # Auth, OAuth, Password, Profile
+│   │   └── ErrorController.php
+│   ├── core/              # Router, Route, Controller, Model, Auth, Session, Database, Mailer
+│   ├── helpers/           # helper.php (app_url, url, current_url, extractKeywords, ...)
+│   ├── middlewares/       # Auth, Guest, Admin, SuperAdmin
+│   ├── models/            # Post, Category, Tag, Comment, Ad, Menu, SiteSetting,
+│   │                      # User, Admin, SuperAdmin, PasswordReset
+│   └── views/
+│       ├── client/        # home, post, category, tag, search, about, blog, docs
+│       ├── admin/         # dashboard + posts/ categories/ tags/ comments/ ads/ menus/ users...
+│       ├── superadmin/    # dashboard, admins, users, profile, settings
+│       ├── auth/ app/     # halaman login/register & panel user
+│       ├── components/    # shared/head.php (canonical, og:*), navbar, sidebar, dll.
+│       ├── layouts/       # header/footer per role (client, admin, superadmin, app, auth)
+│       └── errors/        # 404, 500, dst.
 ├── routes/
-│   ├── web.php         # Entry point — loads all route files
-│   └── web/
-│       ├── superadmin/ # Super admin page + AJAX routes
-│       ├── admin/      # Admin page + AJAX routes
-│       ├── app/        # Authenticated user page + AJAX routes
-│       ├── auth/       # Auth page + AJAX + OAuth routes
-│       └── client/     # Public/client page routes
-├── storage/            # Uploads
-├── tests/              # PHPUnit unit & feature suites
-├── .agent/             # AI coding assistant context & prompt templates
-├── .claude/            # Claude/Cursor context file
-├── .github/workflows/  # CI/CD workflows
-├── .env.example        # Environment template
-├── .htaccess           # URL rewriting
-├── composer.json       # Dependencies
-└── index.php           # Application entry point
+│   ├── web.php            # bootstrap + load semua file rute + dispatch
+│   ├── web/               # auth/, client/, admin/, superadmin/, app/ (pages + ajax)
+│   └── api.php            # REST API /api/*
+├── database/
+│   ├── starter.sql        # skema + seed akun (users, admins, super_admins, sessions, ...)
+│   └── migrations/        # tabel CMS: posts, categories, tags, ads, menus, comments
+├── js/                    # ajax.js, auth.js, avatar.js, theme.js, admin/*, dll.
+├── assets/                # CSS & font
+├── storage/               # uploads/ (thumbnail, avatar), backups/ (dump SQL), cache/, logs/
+├── tests/                 # PHPUnit: unit/ (Router, AuthSession, Helper) + feature/ (Model, Auth)
+├── kit_src/               # sumber perintah Kit CLI (commands + installer)
+├── kit, kit.bat           # Kit CLI
+├── index.php              # entry point (error boundary, headers, CSRF, autoload)
+├── server.php             # router untuk PHP built-in server (php kit serve)
+├── .env / .env.example    # konfigurasi environment
+├── PANDUAN_SEO_SITEMAP.txt# panduan SEO (sitemap, robots, canonical, submit GSC/Bing)
+├── DEPLOY_RAILWAY.md      # panduan deploy Railway.app
+└── DEPLOY_SHARED_HOSTING.md + deploy-shared-hosting.{sh,bat}
 ```
 
 ---
 
-## ⚙️ Installation
+## ⚙️ Persyaratan
 
-### Requiremen
-
-- PHP **8.0+**
-- MySQL **5.7+**
-- Apache with **mod_rewrite** enabled (XAMPP / Laragon / WAMP)
+- PHP **8.0+** (dikembangkan & diuji di PHP 8.2)
+- MySQL **5.7+** (dikembangkan & diuji di MySQL 8.0)
 - Composer
+- Apache + **mod_rewrite** (XAMPP / Laragon / WAMP) — *atau* cukup PHP built-in server
 
-### Steps
+---
 
-**1. Create the project via Composer**
-
-```bash
-composer create-project mardev/starter-kit my-app
-```
-
-Place it inside your server's web root (e.g., `htdocs/` or `www/`). Composer will automatically download the kit, install all vendor dependencies, and trigger the interactive setup wizard automatically.
-
-**3. Set up the database**
-
-- Open **phpMyAdmin**
-- Go to **Import** and select `database/starter.sql`
-- This creates the `starter` database with tables and seed data
-
-**4. Configure environment**
+## 🚀 Instalasi Lokalisasi
 
 ```bash
+# 1. Clone proyek
+git clone https://github.com/eduabimanyu/trendingtekno-v2.git
+cd trendingtekno-v2
+
+# 2. Install dependensi (phpmailer + phpunit)
+composer install
+
+# 3. Salin & sesuaikan environment
 cp .env.example .env
 ```
 
-Edit `.env` with your values:
+Edit `.env`:
 
 ```env
-APP_NAME="Starter Kit"
-BASE_URL="/your-folder-path"
+APP_NAME="TrendingTekno CMS"
+BASE_URL=""                    # "" jika di root, "/subfolder" jika di subfolder
 
 DB_HOST=localhost
-DB_NAME=starter
+DB_NAME=trendingtekno          # nama database Anda
 DB_USER=root
 DB_PASS=
+
+APP_URL=""                     # "" = auto-detect (disarankan), atau https://domain-anda
 ```
 
-**5. Visit the app**
-
-```
-http://localhost/your-folder-path
-```
-
-### Default Credentials
-
-| Role        | Email                    | Password |
-| ----------- | ------------------------ | -------- |
-| Super Admin | superadmin@starter.com   | password |
-| Admin       | admin@starter.com        | password |
-| User        | alice@example.com        | password |
-
----
-
-## 🧩 Installer Presets
-
-When you run `composer install`, the setup wizard automatically launches and asks you to pick an installation mode:
-
-```
-====================================================
-       Welcome to Vanilla PHP MVC Starter Kit
-====================================================
-
-Which preset would you like to install?
-  [1] Full Stack (Alpine.js + AJAX Monolith) - Default
-  [2] REST API (Full Stack with JS)
-  [3] Backend Only (REST API, No UI)
-  [4] jQuery Stack (Full Stack with jQuery AJAX)
-
-Select an option [1]:
-```
-
-### Option 1 — Full Stack (Alpine.js + AJAX Monolith) *(default)*
-
-The classic MVC full stack mode. All views are rendered server-side. AJAX calls use the `/ajax/` route prefix and return JSON. The `/api/` routes are also registered and available for external consumers alongside the HTML interface.
-
-- ✅ All HTML views intact (client, admin, superadmin, app panels)
-- ✅ Session-based auth with login/register pages
-- ✅ AJAX endpoints under `/ajax/`
-- ✅ REST API endpoints under `/api/` (JSON)
-- ✅ `http://localhost/yourapp/` → renders HTML homepage
-
-### Option 2 — REST API (Full Stack with JS)
-
-Identical to Option 1 but injects the **smart `Controller`** which auto-detects `/api/` prefixed requests and switches them to JSON output mode. All HTML views remain intact. The frontend JS layer drives data via `/api/` fetch calls.
-
-- ✅ All HTML views intact
-- ✅ Smart `Controller` — `/api/` routes return JSON, page routes return HTML
-- ✅ Session cookie reused for both browser and API requests
-- ✅ `http://localhost/yourapp/` → renders HTML homepage
-- ✅ `http://localhost/yourapp/api/admin/users` → returns JSON user list
-
-### Option 3 — Backend Only (REST API, No UI)
-
-Pure JSON API mode. All frontend assets (views, JS, CSS, client routes) are removed. Every request returns JSON. Use this when building a decoupled frontend (React, Vue, mobile app) that communicates with this backend via the `/api/` endpoints.
-
-- ✅ All HTML views **removed**
-- ✅ Only `routes/api.php` is loaded — pure JSON responses
-- ✅ Smart `Controller` auth guard returns JSON `401`/`403` (no HTML redirects)
-- ✅ `http://localhost/yourapp/` → returns JSON welcome message
-- ✅ `http://localhost/yourapp/api/admin/users` → returns JSON user list
-
-### Option 4 — jQuery Stack (Full Stack with jQuery AJAX)
-
-Full stack traditional monolith mode leveraging **jQuery** instead of Alpine.js for interactive views and AJAX forms. The installer automatically downloads and incorporates the dynamic jQuery libraries.
-
-- ✅ All HTML views intact (client, admin, superadmin, app panels)
-- ✅ Session-based auth powered by custom jQuery AJAX calls
-- ✅ Complete jQuery setup with preconfigured fetch/XHR handlers
-- ✅ `http://localhost/yourapp/` → renders HTML homepage
-
-### Comparison
-
-| Feature                        | Option 1 | Option 2 | Option 3 | Option 4 |
-|-------------------------------|----------|----------|----------|----------|
-| HTML Views                    | ✅       | ✅       | ❌       | ✅       |
-| Session Auth (Browser)        | ✅       | ✅       | ✅       | ✅       |
-| `/ajax/` AJAX endpoints       | ✅       | ✅       | ❌       | ✅       |
-| `/api/` REST endpoints (JSON) | ✅       | ✅       | ✅       | ✅       |
-| Smart JSON/HTML auto-switch   | ❌       | ✅       | ✅       | ❌       |
-| Root `/` returns HTML         | ✅       | ✅       | ❌       | ✅       |
-| Root `/` returns JSON         | ❌       | ❌       | ✅       | ❌       |
-| Primary Frontend Driver       | Alpine.js| Alpine.js| N/A      | jQuery   |
-
-> You can re-run the installer at any time with: `php kit env:setup`
-
----
-
-## 🛠️ Kit CLI Developer Tool
-
-The starter kit comes with **Kit** (a custom PHP command-line interface helper) to streamline database setup, route inspection, scaffolding, cache management, and server management.
-
-You can run commands using:
 ```bash
-# On Windows/Unix
-php kit [command] [arguments] [options]
+# 4. Buat database + tabel dasar + akun seed
+php kit db:seed
 
-# On Windows (shortcut)
-kit.bat [command] [arguments] [options]
+# 5. Tambahkan tabel CMS (posts, categories, tags, ads, menus, comments)
+php kit migrate
+
+# 6. Jalankan server pengembangan
+php kit serve localhost 8000
 ```
 
-### Available Commands
+Buka **http://localhost:8000** 🎉
 
-#### 🗄️ Database Management
-* `php kit db:fresh` — Drops all tables and re-imports the initial schema.
-* `php kit db:seed` — Imports the baseline schema and seed data from `database/starter.sql`.
-* `php kit migrate` — Runs all pending database migrations.
-* `php kit migrate:rollback` — Rolls back the last batch of migrations.
+> **Alternatif via XAMPP/Laragon:** taruh proyek di `htdocs/`/`www/`, buka
+> `http://localhost/trendingtekno-v2` (isi `BASE_URL="/trendingtekno-v2"` di `.env`).
 
-#### 🏗️ Code Scaffolding
-* `php kit make:controller [Name]` — Generates a new Controller class.
-  * Options: `--admin` (places in admin folder), `--resource` (adds boilerplate CRUD methods).
-* `php kit make:model [Name]` — Generates a new Model class.
-  * Options: `--resource` (adds CRUD helper methods).
-* `php kit make:view [folder/name]` — Generates a new View template file.
-  * Options: `--resource` (creates standard list/show/create/edit views).
-* `php kit make:middleware [Name]` — Generates a new Middleware class.
-* `php kit make:migration [Name]` — Generates a new Migration template file.
-* `php kit make:auth` — Generates full Authentication scaffolding (Controllers, Views, and Routes).
+> **Restore data yang sudah ada:** dump tersedia di `storage/backups/*.sql` —
+> import dengan `mysql -u root trendingtekno < storage/backups/<file>.sql`.
 
-#### 🗺️ Routing
-* `php kit route:list` — Lists all registered application routes, organized by request method, URI path, and handler.
-* `php kit route:test` — Launches an **interactive API endpoint tester** directly in your terminal. Categorizes all registered `/api/` routes by group (Auth, Admin, Superadmin, Profile, App), sends real HTTP requests via cURL (including session cookies), and displays colorized JSON responses. Press `[ENTER]` to return to the menu after each request. Exit with `X` or `Ctrl+C`.
+### Akun Bawaan (seed)
 
-#### 💻 System & Development Utilities
-* `php kit serve [host?] [port?]` — Starts the local PHP built-in development server with custom routing support.
-* `php kit tinker` — Starts an interactive PHP REPL (Read-Eval-Print Loop) session to play with your models and databases.
-* `php kit key:generate` — Generates a secure `APP_KEY` and updates it in your `.env` file.
-* `php kit cache:clear` — Clears application cache files.
-* `php kit logs:clear` — Clears application log files.
-* `php kit optimize:clear` — Clears all compiled caches and logs at once.
-* `php kit security:check` — Launches a full **Static Application Security Testing (SAST) and configuration audit scanner** on your project. It automatically audits your views for XSS prevention (untrusted raw outputs), database models for SQL injection patterns, authentication controllers for active CSRF protection headers, route input parameters for integer casting safety, secure cryptographic hashing algorithms (`password_hash`), rate-limiting middleware, and global HTTP security headers configuration.
-
-### ⚙️ Environment & Routing Intelligence
-* **Environment-Aware Server Router (`server.php`)**: Dynamically parses the `BASE_URL` from `.env` to strip any path prefix when serving requests using PHP's built-in development server (`php kit serve`).
-* **Dynamic URI Parsing (`app/core/Router.php`)**: Fully decoupled from hardcoded subdirectory dependencies, allowing routing to work seamlessly whether served from an Apache alias (e.g., `http://localhost/starterkit`) or the built-in server (e.g., `http://localhost:8000`).
-
----
-
-## 🗺️ Routes Overview
-
-| File                    | Prefix             | Description                              |
-| ----------------------- | ------------------ | ---------------------------------------- |
-| `client/pages.php`      | `/`                | Public pages (home, about, blog…)        |
-| `superadmin/pages.php`  | `superadmin/`      | Super admin dashboard, admins, users     |
-| `superadmin/ajax.php`   | `ajax/admins/`     | Admin CRUD AJAX endpoints                |
-| `admin/pages.php`       | `admin/`           | Admin dashboard, users, settings         |
-| `app/pages.php`         | `app/`             | Authenticated user pages                 |
-| `auth/ajax.php`         | `ajax/`            | Login, register + AJAX endpoints         |
-| `auth/oauth.php`        | `oauth/`           | Google + GitHub OAuth redirect/callback  |
-| `routes/api.php`        | `api/`             | Unified REST API — JSON-only endpoints for all roles |
-
-### 🔄 Dynamic Routing Behavior by Preset Option
-
-The active installation preset dynamically alters how routing and request handling are structured:
-
-* **Option 1 (Full Stack - Alpine.js & AJAX)**:
-  * Both web routes (`routes/web/`) and API routes (`routes/api.php`) are fully loaded.
-  * Standard web controllers return rendered `.php` templates.
-  * AJAX requests submit to the `/ajax/` prefix, returning JSON responses.
-  
-* **Option 2 (REST API - Full Stack with JS)**:
-  * Web routes (`routes/web/`) and API routes (`routes/api.php`) are fully loaded.
-  * The smart base `Controller` automatically detects incoming requests prefixed with `/api/`.
-  * If a request is under `/api/`, it bypasses view rendering and outputs JSON payload data directly, making the server work seamlessly in both modes.
-
-* **Option 3 (Backend Only - REST API)**:
-  * The `routes/web/` folder is deleted entirely.
-  * Only `routes/api.php` is loaded in `routes/web.php` for routing.
-  * The router returns JSON only. Direct hits to the homepage `/` return an API welcome screen in JSON format.
-  * Auth guards return JSON `401` or `403` status codes instead of HTML login redirects.
-
-* **Option 4 (jQuery Stack)**:
-  * Similar to Option 1, but routing is preconfigured to load jQuery scripts in layouts instead of Alpine.js scripts.
-  * Interactive forms use standard jQuery-based XHR endpoints.
-
-### 🛣️ Routing Architecture: AJAX vs. REST API vs. jQuery
-
-Depending on the chosen installation preset, routing matches one of three distinct endpoint protocols:
-
-#### 1. Standard AJAX Routes (`/ajax/*`)
-Used in **Option 1 (Full Stack)**. These routes are designed for the monolith's frontend and return JSON.
-* **Route Files**: Loaded via `routes/web/*/ajax.php`.
-* **Path Prefix**: All routes are prefixed with `/ajax/` (e.g., `/ajax/login`, `/ajax/register`).
-* **Frontend Handler**: Driven by Vanilla JS in `js/ajax.js` using standard `fetch()` calls.
-* **CSRF Protection**: Automatically protected via custom `verifyCsrf()` middleware validating `X-CSRF-Token` headers.
-
-#### 2. REST API Routes (`/api/*`)
-Universal endpoints returned in JSON. Under **Option 3 (Backend Only)**, these are the *only* routes loaded. Under **Option 2**, they auto-switch dynamically.
-* **Route File**: Contained inside the main `routes/api.php` file.
-* **Path Prefix**: All routes are prefixed with `/api/` (e.g., `/api/auth/login`, `/api/admin/users`).
-* **Format**: Enforces strictly JSON output.
-* **Use Case**: Best for decoupled frontend frameworks (React, Vue, mobile apps) or programmatic access.
-
-#### 3. jQuery Stack Routes (`/jquery/*`)
-Active in **Option 4 (jQuery Stack)**. This rewrites the monolith's entire route and controller layers to use jQuery standard interfaces.
-* **Route Files**: Loaded via `routes/web/*/jquery.php`.
-* **Path Prefix**: All routes are rewritten with `/jquery/` (e.g., `/jquery/login`, `/jquery/register`).
-* **Frontend Handler**: Handled via `js/jquery.min.js` and a custom `js/jquery_ajax.js` wrapper leveraging `$.ajax` calls.
-* **Controller Bindings**: Action handlers are dynamically mapped to `jqueryLogin()`, `jqueryRegister()`, and other jQuery-specific methods.
-
----
-
-### REST API Endpoints (`routes/api.php`)
-
-All `/api/` routes return **JSON only**, regardless of installation mode.
-
-| Method | Endpoint                        | Description                    |
-|--------|---------------------------------|--------------------------------|
-| `GET`  | `/api/ping`                     | Health check                   |
-| `GET`  | `/api`                          | API info + endpoint list       |
-| `POST` | `/api/auth/login`               | Login                          |
-| `POST` | `/api/auth/register`            | Register                       |
-| `POST` | `/api/auth/logout`              | Logout                         |
-| `POST` | `/api/auth/forgot-password`     | Request password reset         |
-| `POST` | `/api/auth/reset-password`      | Complete password reset        |
-| `GET`  | `/api/admin/users`              | Get all users (admin)          |
-| `POST` | `/api/admin/users`              | Create user (admin)            |
-| `POST` | `/api/admin/users/update`       | Update user (admin)            |
-| `POST` | `/api/admin/users/delete`       | Delete user (admin)            |
-| `GET`  | `/api/admin/dashboard`          | Admin dashboard stats          |
-| `GET`  | `/api/superadmin/admins`        | Get all admins (superadmin)    |
-| `POST` | `/api/superadmin/admins`        | Create admin (superadmin)      |
-| `POST` | `/api/superadmin/admins/update` | Update admin (superadmin)      |
-| `POST` | `/api/superadmin/admins/delete` | Delete admin (superadmin)      |
-| `GET`  | `/api/superadmin/users`         | Get all users (superadmin)     |
-| `GET`  | `/api/superadmin/dashboard`     | Superadmin dashboard stats     |
-| `GET`  | `/api/profile`                  | Get current user profile       |
-| `POST` | `/api/profile/avatar`           | Upload avatar                  |
-| `POST` | `/api/profile/update`           | Update profile                 |
-| `POST` | `/api/profile/change-password`  | Change password                |
-| `GET`  | `/api/app/home`                 | Authenticated user home data   |
-
----
-
-## 👑 Super Admin Panel
-
-The super admin is the highest-privilege role in the system. It has its own dedicated panel at `/superadmin/dashboard` with a purple-accented UI to distinguish it from the regular admin panel.
-
-### What super admin can do
-
-- **Dashboard** — Overview stats: total users, active/inactive users, total admins, new this month
-- **Manage Admins** — Full CRUD: create, edit, delete admin accounts (`super_admins` table)
-- **Manage Users** — Full CRUD on all user accounts (same as admin panel)
-- **Profile** — Update name, email, avatar, and password
-- **Settings** — Appearance and notification preferences
-
-### Database table
-
-Super admins are stored in a dedicated `super_admins` table, separate from both `users` and `admins`.
-
-```sql
-CREATE TABLE `super_admins` (
-    `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    `name`       VARCHAR(100) NOT NULL,
-    `email`      VARCHAR(150) NOT NULL,
-    `password`   VARCHAR(255) NOT NULL,
-    `avatar`     VARCHAR(255) DEFAULT NULL,
-    `status`     ENUM('active','inactive') NOT NULL DEFAULT 'active',
-    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uq_super_admins_email` (`email`)
-);
-```
-
-### New files added
-
-```
-app/models/SuperAdmin.php
-app/controllers/superadmin/SuperAdminDashboardController.php
-app/controllers/superadmin/SuperAdminAdminController.php
-app/views/layouts/superadmin/header.php
-app/views/layouts/superadmin/footer.php
-app/views/components/superadmin/sidebar.php
-app/views/components/superadmin/topbar.php
-app/views/superadmin/dashboard.php
-app/views/superadmin/admins.php
-app/views/superadmin/users.php
-app/views/superadmin/profile.php
-app/views/superadmin/settings.php
-routes/web/superadmin/pages.php
-routes/web/superadmin/ajax.php
-```
-
-### Modified files
-
-| File | Change |
-|---|---|
-| `app/core/Controller.php` | Added `superadmin()` layout method |
-| `app/core/Router.php` | Added `app/controllers/superadmin/` to auto-discovery |
-| `app/models/Admin.php` | Added `update()`, `delete()`, `adminCreate()` methods |
-| `app/controllers/auth/AuthController.php` | Login checks `super_admins` table, redirects to `/superadmin/dashboard` |
-| `app/controllers/auth/ProfileController.php` | Avatar upload, profile update, and password change support `superadmin` role |
-| `app/controllers/admin/UserController.php` | Guard allows both `admin` and `superadmin` roles |
-| `routes/web.php` | Loads super admin page + AJAX route files |
-| `database/starter.sql` | Added `super_admins` table + seed account |
-
----
-
-## 🔐 OAuth Login
-
-Google and GitHub OAuth are wired up and ready — just add credentials to `.env` to activate.
-
-### Flow
-
-1. User clicks **Google** or **GitHub** on login or register page
-2. Redirected to provider → user authenticates
-3. **Existing email** → logged in directly, flash toast shown, redirect to dashboard
-4. **New email** → redirected to `/register` with name + email auto-filled and locked, user only sets a password
-5. On register submit → OAuth prefill cleared from session
-
-### Setup
-
-Add to `.env`:
-
-```env
-# Google: https://console.cloud.google.com/ → APIs & Services → Credentials → OAuth 2.0 Client ID
-# Redirect URI: BASE_URL/oauth/google/callback
-GOOGLE_CLIENT_ID=your-client-id
-GOOGLE_CLIENT_SECRET=your-client-secret
-
-# GitHub: https://github.com/settings/developers → OAuth Apps → New OAuth App
-# Callback URL: BASE_URL/oauth/github/callback
-GITHUB_CLIENT_ID=your-client-id
-GITHUB_CLIENT_SECRET=your-client-secret
-```
-
-The toast renders bottom-right with a gradient background, progress bar, and auto-dismisses after 4 seconds.
-
----
-
-The project uses **PHPUnit 11** with 77 tests and 98 assertions across two suites.
-
-```
-tests/
-├── bootstrap.php               — loads .env, constants, and core classes for CLI
-├── unit/
-│   ├── RouterTest.php          — URI parsing, query strings, trailing slashes, isAjax, route registration
-│   ├── AuthSessionTest.php     — Auth::check, Session set/get/destroy, edge payloads
-│   └── HelperTest.php          — dd() output wrapping, types, nested arrays
-└── feature/
-    ├── UserModelTest.php       — create, findByEmail, findById, emailExists, count, getAll, default role/status
-    ├── AdminModelTest.php      — findByEmail, role normalization, password verify, getAll
-    └── AuthValidationTest.php  — login/register validation, bcrypt, role redirects, inactive status
-```
-
-| Suite | Tests | Needs DB |
+| Role | Email | Password |
 |---|---|---|
-| Unit | 32 | No |
-| Feature | 45 | Yes |
-| **Total** | **77** | — |
+| Super Admin | `superadmin@starter.com` | `password` |
+| Admin | `admin@starter.com` | `password` |
+| User | `alice@example.com` | `password` |
 
-### Running tests
+---
+
+## 🗄️ Kit CLI
+
+Semua perintah dijalankan lewat `php kit` (Windows: `kit.bat`).
+
+### Database
+| Perintah | Fungsi |
+|---|---|
+| `php kit db:seed` | Buat/import skema + seed dari `database/starter.sql` (nama DB dari `.env`) |
+| `php kit db:fresh` | Drop semua tabel lalu seed ulang (konfirmasi `y`) |
+| `php kit migrate` | Jalankan migration yang belum jalan |
+| `php kit migrate:rollback` | Rollback batch terakhir |
+
+### Server & Debug
+| Perintah | Fungsi |
+|---|---|
+| `php kit serve [host] [port]` | PHP built-in server + router (`server.php`) |
+| `php kit route:list` | Daftar semua rute terdaftar |
+| `php kit route:test` | Tester endpoint API interaktif di terminal |
+| `php kit tinker` | REPL PHP interaktif |
+| `php kit cache:clear` / `logs:clear` / `optimize:clear` | Bersihkan cache/log |
+| `php kit security:check` | Scan SAST (XSS, SQLi, CSRF, hash, headers) |
+
+### Scaffolding
+| Perintah | Fungsi |
+|---|---|
+| `php kit make:controller [Nama] [--admin] [--resource]` | Generator controller |
+| `php kit make:model [Nama] [--resource]` | Generator model |
+| `php kit make:view [folder/nama] [--resource]` | Generator view |
+| `php kit make:middleware [Nama]` / `make:migration [Nama]` | Generator middleware/migration |
+
+---
+
+## 🗺️ Rute
+
+### Halaman publik
+| Method | URI | Keterangan |
+|---|---|---|
+| GET | `/` | Beranda |
+| GET | `/post/{slug}` | Detail artikel |
+| GET | `/category/{slug}` | Arsip kategori |
+| GET | `/tag/{slug}` | Arsip tag |
+| GET | `/search` | Pencarian |
+| GET | `/about`, `/terms`, `/privacy` | Halaman statis |
+| GET | `/sitemap.xml`, `/robots.txt` | **SEO (dinamis)** |
+
+### Autentikasi & panel
+| Method | URI | Keterangan |
+|---|---|---|
+| GET | `/login`, `/register`, `/forgot-password`, `/reset-password` | Halaman auth |
+| POST | `/ajax/login`, `/ajax/register`, `/ajax/logout` | Proses auth (JSON) |
+| POST | `/ajax/forgot-password`, `/ajax/reset-password` | Reset password |
+| GET | `/oauth/google`, `/oauth/github` (+ `/callback`) | OAuth login |
+| GET | `/admin/*` | Panel admin (dashboard, posts, categories, tags, comments, ads, menus, users, settings, profile) |
+| GET | `/superadmin/*` | Panel super admin (dashboard, admins, users, settings, profile) |
+| GET | `/app/*` | Panel user (home, profile, settings) |
+| POST | `/ajax/posts/*`, `/ajax/categories/*`, `/ajax/tags/*`, `/ajax/comments/*`, `/ajax/ads/*`, `/ajax/menus/*`, `/ajax/settings/update`, `/ajax/users/*` | CRUD AJAX (JSON, proteksi CSRF) |
+
+### REST API
+| Method | URI | Keterangan |
+|---|---|---|
+| GET | `/api` / `/api/ping` | Info endpoint / health check |
+| POST | `/api/auth/login`, `/register`, `/logout`, `/forgot-password`, `/reset-password` | Auth API |
+| GET/POST | `/api/admin/users` (+ `/update`, `/delete`) | Manajemen user (admin) |
+| GET/POST | `/api/superadmin/admins` (+ `/update`, `/delete`) | Manajemen admin (superadmin) |
+| GET | `/api/superadmin/users`, `/api/admin/dashboard`, `/api/superadmin/dashboard` | Overview |
+| GET/POST | `/api/profile`, `/api/profile/avatar`, `/api/profile/update`, `/api/profile/change-password` | Profil |
+| GET | `/api/app/home` | Data home user |
+
+> Daftar lengkap: `GET /api` atau `php kit route:list`.
+
+---
+
+## 🔍 SEO & Sitemap
+
+Fitur SEO yang terpasang (semua **dinamis**, tanpa generate manual):
+
+- **`/sitemap.xml`** — dibangun dari database: beranda, halaman statis, semua artikel
+  tayang (`lastmod` = `updated_at`), kategori & tag yang punya artikel.
+- **`/robots.txt`** — allow publik, blokir area privat (`/admin`, `/api`, `/ajax`,
+  `/login`, `/search`, ...), menyertakan URL sitemap.
+- **`<link rel="canonical">` + `og:url` + `og:type`** di `<head>` semua halaman
+  (self-referencing; parameter `utm_*`/`fbclid`/`gclid` otomatis dibuang).
+- **`og:image` absolut** untuk share media sosial.
+
+📖 **Panduan lengkap** (uji di localhost, submit ke Google Search Console & Bing
+saat go-live, troubleshooting): lihat [`PANDUAN_SEO_SITEMAP.txt`](PANDUAN_SEO_SITEMAP.txt).
+
+---
+
+## 🧪 Testing
 
 ```bash
-# All tests
+composer test           # semua suite (77 tes)
+composer test:unit      # unit — tidak butuh database (32 tes)
+composer test:feature   # feature — butuh MySQL + .env valid (45 tes)
+
+# Atau langsung:
 php vendor/phpunit/phpunit/phpunit
-
-# Unit only (no database required)
 php vendor/phpunit/phpunit/phpunit --testsuite Unit
-
-# Feature only (requires MySQL running with .env credentials)
-php vendor/phpunit/phpunit/phpunit --testsuite Feature
 ```
 
-Or via Composer:
+| Suite | Tes | Butuh DB | Lokasi |
+|---|---|---|---|
+| Unit | 32 | ❌ | `tests/unit/` (Router, AuthSession, Helper) |
+| Feature | 45 | ✅ | `tests/feature/` (UserModel, AdminModel, AuthValidation) |
 
-```bash
-composer test           # all
-composer test:unit      # unit only
-composer test:feature   # feature only
-```
-
-Feature tests hit the real database. Make sure your `.env` credentials are correct and `database/starter.sql` has been imported before running the feature suite. Test data is created and cleaned up automatically — no permanent records are left behind.
+> **Catatan:** 8 tes di `tests/unit/RouterTest.php` mengasumsikan `BASE_URL="/starterkit"`,
+> sedangkan `.env` proyek ini memakai `BASE_URL=""` (app jalan di root), sehingga tes tersebut
+> gagal sampai prefix test disamakan dengan `BASE_URL`. Sisanya (69 tes) berjalan normal.
 
 ---
 
-## ⚙️ GitHub Workflows
+## ☁️ Deployment
 
-All workflows live in `.github/workflows/` and are **inactive by default** — they only run when manually triggered via **Actions → Run workflow**. Uncomment the `push`/`pull_request` triggers inside each file to activate them.
+Panduan tersedia di dua dokumen:
 
-| File | Purpose | Activate on |
-|---|---|---|
-| `php-lint.yml` | Syntax-checks every `.php` file with `php -l` | push / PR |
-| `php-quality.yml` | PHPMD mess detection + PHPCS PSR-12 style check on `app/` | push / PR |
-| `secret-scan.yml` | Gitleaks scan for hardcoded credentials and API keys | push / PR |
-| `sql-validate.yml` | Imports `database/starter.sql` into MySQL and verifies all tables | SQL file changes |
-| `deploy.yml` | rsync deploy to remote server over SSH | push to main |
+- [`DEPLOY_RAILWAY.md`](DEPLOY_RAILWAY.md) — deploy ke Railway.app
+- [`DEPLOY_SHARED_HOSTING.md`](DEPLOY_SHARED_HOSTING.md) — shared hosting (cPanel),
+  termasuk script `deploy-shared-hosting.sh` / `.bat`
 
-### Enabling a workflow
+Checklist singkat saat go-live:
 
-1. Open the workflow file in `.github/workflows/`
-2. Uncomment the `push` / `pull_request` block under `on:`
-3. Commit and push — GitHub Actions picks it up automatically
+1. Set `DB_*`, `BASE_URL`, dan (opsional) `APP_URL` di `.env` production
+2. `php kit migrate` di server
+3. Pastikan HTTPS aktif
+4. Cek `https://domain/sitemap.xml` & `/robots.txt`
+5. Submit sitemap ke Google Search Console & Bing (lihat `PANDUAN_SEO_SITEMAP.txt`)
 
-### Deploy secrets
+---
 
-Before enabling `deploy.yml`, add these in **Settings → Secrets → Actions**:
+## 📄 Dokumentasi Lain
 
-| Secret | Value |
+| File | Isi |
 |---|---|
-| `SSH_HOST` | Server IP or hostname |
-| `SSH_USER` | SSH username |
-| `SSH_PRIVATE_KEY` | Contents of your `id_rsa` private key |
-| `DEPLOY_PATH` | Absolute path on server e.g. `/var/www/html/project` |
+| [`PANDUAN_SEO_SITEMAP.txt`](PANDUAN_SEO_SITEMAP.txt) | Panduan SEO lengkap (localhost → go-live) |
+| [`DEPLOY_RAILWAY.md`](DEPLOY_RAILWAY.md) | Deploy ke Railway |
+| [`DEPLOY_SHARED_HOSTING.md`](DEPLOY_SHARED_HOSTING.md) | Deploy shared hosting |
+| [`CHANGELOG.md`](CHANGELOG.md) | Riwayat perubahan |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Kontribusi |
+| [`SECURITY.md`](SECURITY.md) | Kebijakan keamanan |
+| [`.agent/context/project.md`](.agent/context/project.md) | Peta proyek untuk AI assistant |
 
 ---
 
-This project ships with ready-made context files for AI coding assistants so they understand the architecture, conventions, and patterns without you having to explain them every time.
+## 📄 Lisensi
 
-```
-.claude/
-└── CLAUDE.md             # Context file for Claude (Cursor, Claude.ai)
+Proyek ini berlisensi **MIT** — lihat [LICENSE](LICENSE).
 
-.agent/
-├── context/
-│   └── project.md        # Universal project map — stack, patterns, DB, env vars
-└── prompts/
-    ├── scaffold-feature.md   # Prompt template: new controller + view + route
-    ├── scaffold-model.md     # Prompt template: new model with CRUD methods
-    ├── scaffold-ajax.md      # Prompt template: new AJAX POST endpoint
-    └── debug-review.md       # Prompt templates: debug routes, views, controllers
-```
-
-- **Claude / Cursor** — paste or reference `.claude/CLAUDE.md` at the start of a session
-- **Any agent** — point it to `.agent/context/project.md` for the full project map
-- **Prompt templates** — copy a template from `.agent/prompts/`, fill in the placeholders, and send it to your agent
-
-## 📈 Star History
-
-<div align="center">
-
-[![Star History Chart](https://api.star-history.com/svg?repos=rodrigomarcelo643/vanilla-php-mvc-starterkit&type=Date)](https://star-history.com/#rodrigomarcelo643/vanilla-php-mvc-starterkit&Date)
-
-</div>
-
----
-
-## 📄 License
-
-This project is open-source software licensed under the **MIT License**. Created and maintained by **Marcelo Rodrigo (MarDev) - Software Developer**.
-
-You are free to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software, subject to the conditions outlined in the [LICENSE](LICENSE) file.
-
----
-
-
-
-**Developed by [MarDev](https://github.com/rodrigomarcelo643) — Software Developer**
+Dibangun di atas [Vanilla PHP MVC Starter Kit](https://github.com/rodrigomarcelo643/php-vanilla-mvc-starterkit)
+oleh **[MarDev](https://github.com/rodrigomarcelo643)**, dikembangkan menjadi
+**TrendingTekno CMS v2** — portal berita teknologi.
 
