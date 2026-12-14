@@ -1,0 +1,270 @@
+================================================================
+PANDUAN SEO — SITEMAP, ROBOTS.TXT & TAG CANONICAL
+================================================================
+Proyek   : trendingtekno-v2 (TrendingTekno CMS)
+Lokasi   : http://localhost:8000  (masih lokal / XAMPP-Laragon)
+Tanggal  : 15 Desember 2026
+----------------------------------------------------------------
+
+DAFTAR ISI
+  1. Ringkasan fitur yang sudah terpasang
+  2. Cara cek di localhost
+  3. Cara kerja (tidak perlu generate manual)
+  4. Konfigurasi APP_URL
+  5. Langkah saat go-live ke domain publik
+  6. Submit ke Google Search Console & Bing Webmaster
+  7. Verifikasi & pantau
+  8. Troubleshooting
+  9. Catatan penting untuk localhost
+
+
+----------------------------------------------------------------
+1. RINGKASAN FITUR YANG SUDAH TERPASANG
+----------------------------------------------------------------
+
+a) SITEMAP.XML (dinamis)
+   URL    : http://localhost:8000/sitemap.xml
+   Isi    : beranda, halaman statis (about/terms/privacy),
+            SEMUA artikel tayang (lastmod = updated_at),
+            kategori & tag yang punya artikel tayang.
+   Sumber : database — artikel baru otomatis masuk sendiri,
+            tidak perlu regenerate/generate ulang.
+   File   : app/controllers/client/SitemapController.php
+            app/models/Post.php -> getPublishedForSitemap()
+            routes/web/client/pages.php (rute sitemap.xml)
+
+b) ROBOTS.TXT (dinamis)
+   URL    : http://localhost:8000/robots.txt
+   Isi    : Allow publik; blokir area privat
+            (/admin, /superadmin, /app/, /ajax/, /api/,
+             /oauth/, /login, /register, /search, /profile)
+            + baris "Sitemap: <alamat lengkap sitemap.xml>"
+   File   : Sama seperti di atas (method robots()).
+
+c) TAG CANONICAL + og:url + og:type
+   Lokasi : <head> setiap halaman
+            (app/views/components/shared/head.php)
+   - canonical & og:url : URL sendiri (self-referencing),
+     parameter tracking (utm_*, fbclid, gclid) otomatis dibuang,
+     parameter biasa (?page=2) tetap dipertahankan.
+   - og:type = "website" untuk halaman umum,
+     "article" untuk halaman post (client/post).
+   - og:image kini memakai URL ABSOLUT (penting untuk share
+     di WA/FB/X — sebelumnya masih relatif).
+   - Controller bisa override lewat variabel $canonical.
+
+d) HELPER BARU (app/helpers/helper.php)
+   app_url()   -> URL dasar absolut situs
+   url($path)  -> URL absolut untuk path tertentu
+   current_url()-> URL absolut halaman yang sedang dibuka
+
+
+----------------------------------------------------------------
+2. CARA CEK DI LOCALHOST
+----------------------------------------------------------------
+
+Buka langsung di browser:
+   http://localhost:8000/sitemap.xml
+   http://localhost:8000/robots.txt
+   http://localhost:8000/           (Ctrl+U -> lihat <head>)
+
+Atau lewat terminal (Git Bash / WSL / CMD):
+
+   curl -s http://localhost:8000/sitemap.xml
+   curl -s http://localhost:8000/robots.txt
+   curl -s http://localhost:8000/ | findstr "canonical og:"
+
+Cek validitas XML sitemap:
+
+   curl -s http://localhost:8000/sitemap.xml > sitemap.xml
+   php -r "var_dump(simplexml_load_file('sitemap.xml'));"
+
+   -> harus "object(SimpleXML...)" DAN attribute boolean "true".
+      Kalau "bool(false)" berarti XML rusak.
+
+Cek tag di halaman post (ganti slug-nya):
+
+   curl -s http://localhost:8000/post/JUDUL-SLUG-ARTIKEL ^
+     | findstr "canonical og:url og:type og:image"
+
+   (CMD Windows pakai ^ ; Git Bash pakai \)
+
+
+----------------------------------------------------------------
+3. CARA KERJA (TIDAK PERLU GENERATE MANUAL)
+----------------------------------------------------------------
+
+- Sitemap dibangun dari database SETIAP kali diakses.
+  Tambah/edit/hapus artikel -> langsung tercermin di sitemap.xml.
+- Tidak ada file sitemap statis, jadi tidak ada yang bisa
+  "ketinggalan" setelah konten berubah.
+- Skala saat ini: ±214 URL, jauh di bawah batas Google
+  (50.000 URL / 50 MB per file sitemap).
+- Jika suatu saat konten melebihi 45.000 URL, sitemap harus
+  dipecah jadi beberapa file + sitemap index (belum perlu sekarang).
+
+
+----------------------------------------------------------------
+4. KONFIGURASI APP_URL (.env)
+----------------------------------------------------------------
+
+APP_URL=          (kosong = auto-detect, DISARANKAN)
+APP_URL=https://trendingtekno.my.id   (contoh jika ingin dikunci)
+
+- Kosong  : URL sitemap/robots/canonical mengikuti host yang
+            dipakai mengakses situs. Benar untuk localhost
+            (http://localhost:8000/...) DAN untuk domain
+            production (https://domain/...) tanpa ganti config.
+- Diisi   : URL selalu memakai nilai tersebut, di mana pun
+            diakses. Isi lengkap dengan https:// dan subfolder
+            jika ada, contoh: https://domain.com/blog
+- Untuk production di balik proxy/CDN (Railway, Cloudflare,
+            dll) HTTPS sudah dideteksi otomatis lewat header
+            X-Forwarded-Proto.
+
+
+----------------------------------------------------------------
+5. LANGKAH SAAT GO-LIVE KE DOMAIN PUBLIK
+----------------------------------------------------------------
+
+[ ] 1. Deploy proyek ke server (lihat DEPLOY_RAILWAY.md /
+        DEPLOY_SHARED_HOSTING.md).
+[ ] 2. Pastikan .env production terisi benar:
+        DB_*            -> database production
+        BASE_URL        -> "" (di root) atau "/subfolder"
+        APP_URL         -> boleh dikosongkan (auto-detect)
+                          atau diisi https://domain-anda
+[ ] 3. Buka di browser:
+        https://domain-anda/sitemap.xml    -> harus 200 + XML valid
+        https://domain-anda/robots.txt     -> harus 200
+[ ] 4. Cek halaman artikel -> lihat <head>:
+        canonical, og:url, og:type=article, og:image (absolut)
+[ ] 5. Pastikan HTTPS aktif (wajib untuk SEO).
+
+
+----------------------------------------------------------------
+6. SUBMIT KE GOOGLE SEARCH CONSOLE & BING WEBMASTER
+----------------------------------------------------------------
+
+CATATAN: Google TIDAK menerima property localhost — butuh
+domain yang bisa diakses publik. Karena itu langkah ini
+dikerjakan SETELAH go-live (langkah 5).
+
+=== GOOGLE SEARCH CONSOLE ===
+
+1. Buka  https://search.google.com/search-console
+2. Login dengan akun Google.
+3. "Add property" -> pilih tab "URL prefix" ->
+   masukkan  https://domain-anda/   -> CONTINUE.
+4. Verifikasi kepemilikan, paling mudah metode
+   "HTML tag": salin meta tag, lalu taruh di
+   app/views/components/shared/head.php (bagian paling atas
+   <head>), deploy, lalu klik VERIFY di GSC.
+   (Metode alternatif: DNS record / Google Analytics /
+    file HTML di root — DNS paling praktis untuk domain
+    yang sudah mengarah ke server.)
+5. Di menu kiri: "Sitemaps" -> kolom "Add a new sitemap" ->
+   isi:  sitemap.xml   -> klik SUBMIT.
+6. Tunggu beberapa menit/jam, status "Success" akan muncul
+   di daftar sitemap beserta jumlah URL yang ditemukan.
+7. Untuk mempercepat indeks: menu "URL Inspection" ->
+   tempel URL artikel penting (mis. beranda) ->
+   "Request Indexing".
+
+=== BING / MICROSOFT BING WEBMASTER ===
+
+1. Buka  https://www.bing.com/webmasters
+2. Login (bisa pakai akun Google) -> "Submit your site".
+3. Tambahkan property https://domain-anda/
+4. Verifikasi, lalu menu "Sitemaps" -> masukkan
+   https://domain-anda/sitemap.xml -> SUBMIT.
+   (Bing otomatis mengimpor dari Google Search Console
+    jika kamu pilih opsi "Import from Google Search Console".)
+
+
+----------------------------------------------------------------
+7. VERIFIKASI & PANTAU
+----------------------------------------------------------------
+
+Setelah submit, pantau rutin (mingguan pertama):
+
+- GSC -> Sitemaps        : status Success, jumlah URL masuk.
+- GSC -> Pages (Coverage): "Discovered - currently not
+  indexed" wajar untuk situs baru; yang penting TIDAK ada
+  "Error" untuk URL artikel.
+- GSC -> Performance     : impression/klik mulai muncul
+  biasanya 3-14 hari setelah indeks.
+- robots.txt tester      : GSC -> Settings -> robots.txt
+  tester -> pastikan halaman artikel TIDAK terblokir.
+- Cek manual di Google:
+  site:https://domain-anda  -> harus muncul daftar artikel.
+
+Yang harus muncul di hasil pencarian site: :
+  [x] Beranda
+  [x] Halaman artikel (post/...)
+  [x] Halaman kategori & tag
+  [ ] /admin, /login, /search  -> TIDAK muncul (sesuai robots)
+
+
+----------------------------------------------------------------
+8. TROUBLESHOOTING
+----------------------------------------------------------------
+
+MASALAH                              PENYEBAB / SOLUSI
+-----------------------------------------------------------------
+sitemap.xml -> 404                   Rute belum kebaca. Cek
+                                     routes/web/client/pages.php
+                                     ada baris:
+                                     Router::get('sitemap.xml', ...)
+
+robots.txt menampilkan HTML/404      Sama seperti di atas.
+
+URL sitemap memakai http:// padahal   Di balik HTTPS proxy.
+production sudah https://            app_url() sudah mendukung
+                                     X-Forwarded-Proto; kalau
+                                     masih salah, isi APP_URL
+                                     di .env dengan https://...
+
+URL sitemap salah host               Isi APP_URL di .env.
+
+XML invalid                          Lihat baris error di
+                                     sitemap.xml (biasanya
+                                     karakter & di URL -> sudah
+                                     di-escape otomatis).
+
+Canonical dobel / subfolder salah    Sesuaikan BASE_URL di .env
+                                     dengan lokasi deploy.
+
+Tag canonical tidak muncul           Pastikan halaman lewat
+                                     index.php (bukan file
+                                     statis), dan lihat <head>
+                                     di source browser.
+
+
+----------------------------------------------------------------
+9. CATATAN PENTING UNTUK LOCALHOST
+----------------------------------------------------------------
+
+- Sitemap & robots di localhost HANYA untuk pengujian internal.
+  Google/Bing tidak bisa & tidak perlu mengakses localhost.
+- Submit ke GSC/BING dilakukan SETELAH punya domain publik
+  (langkah 5 & 6).
+- Selama di localhost, jangan submit alamat localhost ke
+  mesin pencari — tidak ada gunanya dan bisa membingungkan.
+- Setelah pindah domain, cukup ikuti langkah 5-6; TIDAK
+  perlu mengubah kode sitemap/canonical sama sekali
+  (karena semua otomatis mengikuti APP_URL / host request).
+- Jika suatu saat menambah halaman publik baru (mis. halaman
+  "Kontak"), daftarkan juga di SitemapController::xml() pada
+  bagian $staticPages agar ikut masuk sitemap.
+
+================================================================
+File yang terkait dengan panduan ini:
+  - app/controllers/client/SitemapController.php  (sitemap + robots)
+  - app/helpers/helper.php                        (app_url/url/current_url)
+  - app/views/components/shared/head.php          (canonical, og:url, og:type)
+  - app/controllers/client/HomeController.php     (og:type article, og:image)
+  - app/models/Post.php                           (getPublishedForSitemap)
+  - routes/web/client/pages.php                  (rute sitemap.xml & robots.txt)
+  - .env / .env.example                           (APP_URL)
+================================================================

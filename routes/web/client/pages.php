@@ -11,6 +11,10 @@ Router::get('about',           ['HomeController',  'about']);
 Router::get('terms',           ['LegalController', 'terms']);
 Router::get('privacy',         ['LegalController', 'privacy']);
 
+// ── SEO ────────────────────────────────────────────────────────
+Router::get('sitemap.xml',     ['SitemapController', 'xml']);
+Router::get('robots.txt',      ['SitemapController', 'robots']);
+
 // Profile redirect helper
 Router::get('profile', function() {
     if (!Auth::check()) {

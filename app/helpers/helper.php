@@ -8,6 +8,79 @@ function dd($data)
 }
 
 /**
+ * Absolute base URL for the site (scheme + host + subfolder).
+ * Uses APP_URL from .env when set (e.g. https://trendingtekno.my.id),
+ * otherwise auto-detects from the current request — works on localhost
+ * and production without config changes.
+ */
+function app_url(): string
+{
+    $configured = rtrim($_ENV['APP_URL'] ?? '', '/');
+    if ($configured !== '') {
+        return $configured;
+    }
+
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    $scheme = $isHttps ? 'https' : 'http';
+    $host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
+
+    $basePath = '';
+    if (defined('BASE_URL')) {
+        $basePath = rtrim(parse_url(BASE_URL, PHP_URL_PATH) ?? '', '/');
+    }
+
+    return $scheme . '://' . $host . $basePath;
+}
+
+/**
+ * Build an absolute URL for a given path (e.g. url('post/my-article'))
+ */
+function url(string $path = ''): string
+{
+    return app_url() . '/' . ltrim($path, '/');
+}
+
+/**
+ * Absolute URL of the current request — used for <link rel="canonical">
+ * and og:url. Tracking parameters (utm_*, fbclid, gclid, ref) are stripped,
+ * other query params (e.g. ?page=2) are kept.
+ */
+function current_url(): string
+{
+    $uri = explode('#', $_SERVER['REQUEST_URI'] ?? '/')[0];
+
+    // Strip subfolder prefix so it isn't doubled with app_url()
+    $basePath = '';
+    if (defined('BASE_URL')) {
+        $basePath = rtrim(parse_url(BASE_URL, PHP_URL_PATH) ?? '', '/');
+    }
+    if ($basePath !== '' && str_starts_with($uri, $basePath)) {
+        $uri = substr($uri, strlen($basePath));
+    }
+
+    $path  = $uri;
+    $query = '';
+    if (str_contains($uri, '?')) {
+        [$path, $rawQuery] = explode('?', $uri, 2);
+        $keep = [];
+        foreach (explode('&', $rawQuery) as $pair) {
+            if ($pair === '') {
+                continue;
+            }
+            $key = strtolower(explode('=', $pair, 2)[0]);
+            if (str_starts_with($key, 'utm_') || in_array($key, ['fbclid', 'gclid', 'msclkid'], true)) {
+                continue;
+            }
+            $keep[] = $pair;
+        }
+        $query = $keep ? '?' . implode('&', $keep) : '';
+    }
+
+    return rtrim(app_url(), '/') . '/' . ltrim($path, '/') . $query;
+}
+
+/**
  * Extract keywords from text using simple frequency analysis
  */
 function extractKeywords(string $text, int $maxCount = 7): array

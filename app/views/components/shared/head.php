@@ -7,6 +7,17 @@
 <?php if (!empty($metaKeys)): ?><meta name="keywords" content="<?= htmlspecialchars($metaKeys) ?>"><?php endif; ?>
 <meta property="og:title" content="<?= htmlspecialchars($title ?? APP_NAME) ?>">
 <meta property="og:description" content="<?= htmlspecialchars($metaDesc ?? 'TrendingTekno - Portal Berita & Tren Teknologi Terkini') ?>">
+<?php
+// Canonical + og:url (self-referencing; controller bisa override lewat $canonical)
+$pageUrl = !empty($canonical)
+    ? $canonical
+    : (function_exists('current_url') ? current_url() : '');
+?>
+<?php if ($pageUrl !== ''): ?>
+<link rel="canonical" href="<?= htmlspecialchars($pageUrl, ENT_QUOTES, 'UTF-8') ?>">
+<meta property="og:url" content="<?= htmlspecialchars($pageUrl, ENT_QUOTES, 'UTF-8') ?>">
+<?php endif; ?>
+<meta property="og:type" content="<?= htmlspecialchars($ogType ?? 'website', ENT_QUOTES, 'UTF-8') ?>">
 <?php if (!empty($metaThumb)): ?>
 <meta property="og:image" content="<?= htmlspecialchars($metaThumb) ?>">
 <meta name="twitter:card" content="summary_large_image">

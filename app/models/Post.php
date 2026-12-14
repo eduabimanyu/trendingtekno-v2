@@ -412,6 +412,19 @@ class Post extends Model
         return (bool) $stmt->fetch();
     }
 
+    /**
+     * Slug + lastmod semua artikel tayang (untuk sitemap.xml)
+     */
+    public function getPublishedForSitemap(): array
+    {
+        return $this->db->query(
+            "SELECT slug, updated_at, published_at
+             FROM posts
+             WHERE status = 'published'
+             ORDER BY published_at DESC"
+        )->fetchAll();
+    }
+
     // ── Dashboard metrics ───────────────────────────────────────
 
     /**
