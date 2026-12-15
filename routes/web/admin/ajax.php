@@ -39,3 +39,9 @@ Router::post('ajax/menus/toggle',        ['MenuController', 'ajaxToggle'])->midd
 
 // Site Settings
 Router::post('ajax/settings/update',     ['SettingController', 'ajaxUpdate'])->middleware('admin');
+
+// Backup & Restore
+Router::post('ajax/backup/create',       ['BackupController', 'ajaxCreate'])->middleware('admin');
+Router::post('ajax/backup/restore',      ['BackupController', 'ajaxRestore'])->middleware('admin');
+Router::post('ajax/backup/delete',       ['BackupController', 'ajaxDelete'])->middleware('admin');
+Router::post('ajax/backup/upload',       ['BackupController', 'ajaxUpload'])->middleware('admin');

@@ -51,6 +51,11 @@ $s = $settings ?? [];
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
             Tampilan & Sistem
         </button>
+        <button @click="tab = 'backup'" :class="tab === 'backup' ? 'border-blue-600 text-blue-600 dark:text-blue-400' : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'"
+            class="px-4 py-2.5 text-xs font-bold border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+            Backup & Restore
+        </button>
     </div>
 
     <!-- Alert placeholder -->
@@ -238,8 +243,96 @@ $s = $settings ?? [];
             </div>
         </div>
 
+        <!-- ── TAB 5: BACKUP & RESTORE ── -->
+        <div x-show="tab === 'backup'" class="space-y-5" style="display:none">
+
+            <!-- Alert khusus backup -->
+            <div id="backup-alert" class="hidden px-4 py-3 rounded-xl text-xs font-medium"></div>
+
+            <div class="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 space-y-4 shadow-xs">
+                <div class="border-b border-zinc-100 dark:border-zinc-800 pb-3">
+                    <h3 class="text-sm font-bold font-heading text-zinc-900 dark:text-zinc-100">Backup Database</h3>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Ekspor seluruh tabel (struktur + data) ke file <span class="font-mono">.sql</span> di <span class="font-mono">storage/backups</span>. Unduh dan simpan salinannya di luar server secara berkala.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="backup-create-btn" onclick="backupCreate()"
+                        class="h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md transition-all inline-flex items-center gap-2 disabled:opacity-50">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        Buat Backup Sekarang
+                    </button>
+                    <span class="text-[11px] text-zinc-400">
+                        <?= count($backups ?? []) ?> file ·
+                        <?= number_format(array_sum(array_column($backups ?? [], 'size')) / 1024, 0, ',', '.') ?> KB total
+                    </span>
+                </div>
+
+                <!-- Daftar file backup -->
+                <div class="rounded-xl border border-zinc-100 dark:border-zinc-800 overflow-x-auto">
+                    <table class="w-full text-xs">
+                        <thead>
+                            <tr class="bg-zinc-50 dark:bg-zinc-800/60 text-zinc-500 dark:text-zinc-400 text-left">
+                                <th class="px-3.5 py-2.5 font-bold">File</th>
+                                <th class="px-3.5 py-2.5 font-bold whitespace-nowrap">Ukuran</th>
+                                <th class="px-3.5 py-2.5 font-bold whitespace-nowrap">Dibuat</th>
+                                <th class="px-3.5 py-2.5 font-bold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="backup-list">
+                            <?php foreach ($backups ?? [] as $b): ?>
+                            <tr class="border-t border-zinc-100 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300">
+                                <td class="px-3.5 py-2.5 font-mono text-[11px] break-all"><?= htmlspecialchars($b['name']) ?></td>
+                                <td class="px-3.5 py-2.5 whitespace-nowrap"><?= $b['size'] >= 1048576 ? round($b['size'] / 1048576, 1) . ' MB' : round($b['size'] / 1024, 1) . ' KB' ?></td>
+                                <td class="px-3.5 py-2.5 whitespace-nowrap"><?= date('d M Y H:i', $b['time']) ?></td>
+                                <td class="px-3.5 py-2.5">
+                                    <div class="flex items-center justify-end gap-1.5">
+                                        <a href="<?= BASE_URL ?>/admin/backups/download/<?= rawurlencode($b['name']) ?>"
+                                            class="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-[11px] font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800 transition">Unduh</a>
+                                        <button type="button" onclick="backupRestore('<?= htmlspecialchars($b['name'], ENT_QUOTES) ?>')"
+                                            class="px-2.5 py-1.5 rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 text-[11px] font-semibold hover:bg-amber-100 dark:hover:bg-amber-950/60 transition">Pulihkan</button>
+                                        <button type="button" onclick="backupDelete('<?= htmlspecialchars($b['name'], ENT_QUOTES) ?>')"
+                                            class="px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 text-[11px] font-semibold hover:bg-rose-100 dark:hover:bg-rose-950/60 transition">Hapus</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <?php endforeach; ?>
+                            <?php if (empty($backups)): ?>
+                            <tr class="border-t border-zinc-100 dark:border-zinc-800">
+                                <td colspan="4" class="px-3.5 py-6 text-center text-zinc-400">Belum ada file backup. Klik "Buat Backup Sekarang" untuk memulai.</td>
+                            </tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Unggah file .sql -->
+            <div class="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 space-y-4 shadow-xs">
+                <div class="border-b border-zinc-100 dark:border-zinc-800 pb-3">
+                    <h3 class="text-sm font-bold font-heading text-zinc-900 dark:text-zinc-100">Pulihkan dari File Unggahan</h3>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Punya file <span class="font-mono">.sql</span> (mis. hasil unduhan dari server lain)? Unggah dulu, lalu jalankan "Pulihkan" dari daftar di atas.</p>
+                </div>
+                <div class="flex flex-wrap items-end gap-3">
+                    <div class="space-y-1.5 flex-1 min-w-[240px]">
+                        <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">File SQL (maks. 64 MB)</label>
+                        <input type="file" id="backup-file" accept=".sql,application/sql,text/plain"
+                            class="w-full text-xs text-zinc-600 dark:text-zinc-300 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-100 file:text-zinc-700 hover:file:bg-zinc-200 dark:file:bg-zinc-800 dark:file:text-zinc-200 dark:hover:file:bg-zinc-700 cursor-pointer">
+                    </div>
+                    <button type="button" id="backup-upload-btn" onclick="backupUpload()"
+                        class="h-9 px-4 border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-bold text-zinc-700 dark:text-zinc-300 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-700 transition disabled:opacity-50">
+                        Unggah & Simpan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Peringatan -->
+            <div class="rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/30 p-4 text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
+                <strong class="font-bold">⚠ Peringatan:</strong> tindakan <strong>Pulihkan</strong> akan <strong>menimpa seluruh data saat ini</strong> (artikel, kategori, pengguna, komentar, pengaturan) dengan isi file backup — dan tidak bisa dibatalkan. Selalu buat backup terbaru sebelum melakukan restore.
+            </div>
+        </div>
+
         <!-- Submit Bar -->
-        <div class="flex items-center justify-end gap-3 pt-4 border-t border-zinc-200 dark:border-zinc-800">
+        <div x-show="tab !== 'backup'" class="flex items-center justify-end gap-3 pt-4 border-t border-zinc-200 dark:border-zinc-800">
             <button type="submit" id="save-btn"
                 class="h-10 px-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl shadow-md transition-all inline-flex items-center gap-2 disabled:opacity-50">
                 <svg id="save-spinner" class="hidden w-4 h-4 animate-spin text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>
@@ -288,6 +381,99 @@ async function saveSettings(e) {
         btn.disabled = false;
         spn.classList.add('hidden');
         txt.textContent = 'Simpan Perubahan';
+    }
+}
+
+// ── Backup & Restore ──────────────────────────────────────────
+function backupAlert(ok, msg) {
+    const alt = document.getElementById('backup-alert');
+    if (!alt) return;
+    alt.className = ok
+        ? 'px-4 py-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+        : 'px-4 py-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800';
+    alt.textContent = msg;
+    alt.classList.remove('hidden');
+    if (typeof App !== 'undefined' && App.toast) App.toast(msg, ok ? 'success' : 'error');
+}
+
+function backupBusy(btn, busy, label) {
+    if (!btn) return;
+    if (busy) {
+        btn.dataset.orig = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = label;
+    } else {
+        btn.disabled = false;
+        if (btn.dataset.orig) btn.textContent = btn.dataset.orig;
+    }
+}
+
+async function backupCreate() {
+    const btn = document.getElementById('backup-create-btn');
+    backupBusy(btn, true, 'Membuat backup...');
+    try {
+        const res = await Ajax.post(BASE_URL + '/ajax/backup/create', {});
+        if (res.success) {
+            location.reload(); // daftar file ikut diperbarui
+        } else {
+            backupAlert(false, res.message || 'Backup gagal dibuat.');
+        }
+    } catch (err) {
+        backupAlert(false, 'Terjadi kesalahan sistem saat membuat backup.');
+    } finally {
+        backupBusy(btn, false);
+    }
+}
+
+async function backupRestore(name) {
+    if (!confirm('PULIHKAN database dari "' + name + '"?\n\nSeluruh data saat ini akan DIGANTIKAN dengan isi backup ini. Tindakan ini tidak bisa dibatalkan.')) return;
+    try {
+        const res = await Ajax.post(BASE_URL + '/ajax/backup/restore', { file: name });
+        if (res.success) {
+            backupAlert(true, res.message || 'Database berhasil dipulihkan.');
+        } else {
+            backupAlert(false, res.message || 'Restore gagal.');
+        }
+    } catch (err) {
+        backupAlert(false, 'Terjadi kesalahan sistem saat restore.');
+    }
+}
+
+async function backupDelete(name) {
+    if (!confirm('Hapus file backup "' + name + '"?')) return;
+    try {
+        const res = await Ajax.post(BASE_URL + '/ajax/backup/delete', { file: name });
+        if (res.success) {
+            location.reload();
+        } else {
+            backupAlert(false, res.message || 'Gagal menghapus file.');
+        }
+    } catch (err) {
+        backupAlert(false, 'Terjadi kesalahan sistem saat menghapus file.');
+    }
+}
+
+async function backupUpload() {
+    const input = document.getElementById('backup-file');
+    const btn = document.getElementById('backup-upload-btn');
+    if (!input || !input.files.length) {
+        backupAlert(false, 'Pilih file .sql terlebih dahulu.');
+        return;
+    }
+    const fd = new FormData();
+    fd.append('backup', input.files[0]);
+    backupBusy(btn, true, 'Mengunggah...');
+    try {
+        const res = await Ajax.post(BASE_URL + '/ajax/backup/upload', fd);
+        if (res.success) {
+            location.reload();
+        } else {
+            backupAlert(false, res.message || 'Unggahan gagal.');
+        }
+    } catch (err) {
+        backupAlert(false, 'Terjadi kesalahan sistem saat mengunggah file.');
+    } finally {
+        backupBusy(btn, false);
     }
 }
 </script>

@@ -12,6 +12,10 @@ storage/cache/
 storage/uploads/logs/
 storage/uploads/avatars/*
 !storage/uploads/avatars/.htaccess
+storage/backups/*.sql
+
+# Test cache
+.phpunit.result.cache
 
 # OS
 .DS_Store

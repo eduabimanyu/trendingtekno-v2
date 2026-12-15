@@ -5,12 +5,14 @@ class SettingController extends Controller
     public function index(): void
     {
         require_once 'app/models/SiteSetting.php';
+        require_once 'app/controllers/admin/BackupController.php';
         $settingModel = new SiteSetting();
         $settings     = $settingModel->getAll();
 
         $this->admin('admin/settings', [
             'title'    => 'Pengaturan Situs & Portal',
             'settings' => $settings,
+            'backups'  => BackupController::listFiles(),
         ]);
     }
 

@@ -12,4 +12,5 @@ Router::get('admin/comments',     ['CommentController', 'index'])->middleware('a
 Router::get('admin/menus',        ['MenuController', 'index'])->middleware('admin');
 Router::get('admin/users',        ['UserController', 'index'])->middleware('admin');
 Router::get('admin/settings',     ['SettingController', 'index'])->middleware('admin');
+Router::get('admin/backups/download/{file}', ['BackupController', 'download'])->middleware('admin');
 Router::get('admin/profile',      ['DashboardController', 'profile'])->middleware('admin');
