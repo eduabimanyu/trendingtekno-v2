@@ -1,3 +1,12 @@
+# ── Hardening: block web access to secrets, dumps, logs, source ──
+<FilesMatch "(^\.env|\.(sql|log)$)">
+    Require all denied
+</FilesMatch>
+RewriteEngine On
+RewriteRule ^(app|kit_src|database|vendor|routes)(/|$) - [F,L]
+RewriteRule ^storage/(logs|cache|backups)(/|$) - [F,L]
+RewriteRule ^tools(/|$) - [F,L]
+
 RewriteEngine On
 
 # Allow real files and directories to load normally

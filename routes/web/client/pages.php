@@ -3,8 +3,8 @@
 // ── Client / Public Page Routes ───────────────────────────────
 Router::get('',               ['HomeController',  'index']);
 Router::get('post/{slug}',     ['HomeController',  'single']);
-Router::get('category/{slug}', ['HomeController',  'category']);
-Router::get('tag/{slug}',      ['HomeController',  'tag']);
+Router::get('category/{slug}', ['LegacyRedirectController', 'legacyCategory']);
+Router::get('tag/{slug}',      ['LegacyRedirectController', 'legacyTag']);
 Router::get('search',          ['HomeController',  'search']);
 
 Router::get('about',           ['HomeController',  'about']);
@@ -30,3 +30,7 @@ Router::get('profile', function() {
         Router::redirect('app/profile');
     }
 });
+
+// Legacy WordPress permalink (/{slug}) → 301 to /post/{slug}. Must stay
+// last among client routes; unknown slugs return the normal 404.
+Router::get('{slug}',          ['LegacyRedirectController', 'legacyPost']);

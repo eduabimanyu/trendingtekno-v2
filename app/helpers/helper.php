@@ -160,4 +160,46 @@ function generateMetaDescription(string $content): string
 
     return trim($description) . (strlen($clean) > 150 ? '...' : '');
 }
-
+
+/**
+ * Absolute site base URL honouring APP_URL, then BASE_URL (path-only "/v2"
+ * for staging, fully-qualified URL, or empty for domain root at go-live).
+ */
+function site_base_url(): string
+{
+    $appUrl = rtrim($_ENV['APP_URL'] ?? '', '/');
+    if ($appUrl !== '') {
+        $basePath = defined('BASE_URL') ? rtrim(parse_url(BASE_URL, PHP_URL_PATH) ?? '', '/') : '';
+        return $appUrl . $basePath;
+    }
+    $configured = defined('BASE_URL') ? BASE_URL : ($_ENV['BASE_URL'] ?? '');
+    $basePath   = rtrim(parse_url($configured, PHP_URL_PATH) ?? '', '/');
+    $scheme     = parse_url($configured, PHP_URL_SCHEME);
+    $host       = parse_url($configured, PHP_URL_HOST);
+    if ($scheme && $host) {
+        $port = parse_url($configured, PHP_URL_PORT);
+        return $scheme . '://' . $host . ($port ? ':' . $port : '') . $basePath;
+    }
+    $forwarded = strtolower(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')[0]));
+    $scheme = in_array($forwarded, ['https', 'http'], true)
+        ? $forwarded
+        : ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http');
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    if (!preg_match('/^[A-Za-z0-9.\-]+(:\d{1,5})?$/', $host)) {
+        $host = 'localhost';
+    }
+    return $scheme . '://' . $host . $basePath;
+}
+
+function canonical_url(string $path = ''): string
+{
+    return site_base_url() . '/' . ltrim($path, '/');
+}
+
+function absolute_asset_url(?string $path): string
+{
+    $path = trim((string) $path);
+    if ($path === '') return '';
+    if (preg_match('#^https?://#i', $path)) return $path;
+    return canonical_url(ltrim($path, '/'));
+}

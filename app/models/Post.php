@@ -157,9 +157,9 @@ class Post extends Model
         $publishedAt = ($data['status'] === 'published') ? date('Y-m-d H:i:s') : null;
 
         $stmt = $this->db->prepare("INSERT INTO posts 
-            (title, slug, excerpt, content, thumbnail, category_id, author_id, author_type, 
+            (title, slug, excerpt, content, thumbnail, thumbnail_alt, thumbnail_caption, category_id, author_id, author_type, 
              status, is_featured, is_trending, reading_time, meta_title, meta_description, meta_keywords, published_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
 
         $stmt->execute([
             $data['title'],
@@ -167,6 +167,8 @@ class Post extends Model
             $data['excerpt'] ?? null,
             $data['content'],
             $data['thumbnail'] ?? null,
+            $data['thumbnail_alt'] ?? null,
+            $data['thumbnail_caption'] ?? null,
             !empty($data['category_id']) ? (int) $data['category_id'] : null,
             (int) $data['author_id'],
             $data['author_type'] ?? 'admin',
@@ -211,7 +213,9 @@ class Post extends Model
             slug = ?, 
             excerpt = ?, 
             content = ?, 
-            thumbnail = COALESCE(?, thumbnail), 
+            thumbnail = COALESCE(?, thumbnail),
+            thumbnail_alt = COALESCE(?, thumbnail_alt),
+            thumbnail_caption = COALESCE(?, thumbnail_caption), 
             category_id = ?, 
             status = ?, 
             is_featured = ?, 
@@ -229,6 +233,8 @@ class Post extends Model
             $data['excerpt'] ?? null,
             $data['content'],
             $data['thumbnail'] ?? null,
+            $data['thumbnail_alt'] ?? null,
+            $data['thumbnail_caption'] ?? null,
             !empty($data['category_id']) ? (int) $data['category_id'] : null,
             $data['status'] ?? 'draft',
             !empty($data['is_featured']) ? 1 : 0,

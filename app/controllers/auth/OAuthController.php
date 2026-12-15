@@ -178,6 +178,8 @@ class OAuthController extends Controller
             CURLOPT_POSTFIELDS     => http_build_query($fields),
             CURLOPT_HTTPHEADER     => array_merge(['Content-Type: application/x-www-form-urlencoded'], $headers),
             CURLOPT_TIMEOUT        => 10,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
         ]);
         $res = curl_exec($ch);
         unset($ch);
@@ -191,6 +193,8 @@ class OAuthController extends Controller
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_HTTPHEADER     => array_merge(["Authorization: Bearer $token"], $extraHeaders),
             CURLOPT_TIMEOUT        => 10,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
         ]);
         $res = curl_exec($ch);
         unset($ch);

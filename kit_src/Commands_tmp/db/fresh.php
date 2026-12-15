@@ -1,5 +1,8 @@
 <?php
 
+require_once (defined('KIT_ROOT') ? KIT_ROOT : dirname(__DIR__, 3))
+    . '/kit_src/Support_tmp/SeedPasswords.php';
+
 Output::line();
 Output::warn('This will drop all tables in "' . DB_NAME . '" and re-import starter.sql.');
 echo "\033[36m  Continue? [y/N]: \033[0m";
@@ -46,7 +49,7 @@ try {
     Output::line();
     Output::success('Database refreshed and seeded successfully.');
     Output::line();
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     Output::line();
     Output::error('Fresh failed: ' . $e->getMessage());
     Output::line();

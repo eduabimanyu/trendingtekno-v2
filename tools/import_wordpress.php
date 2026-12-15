@@ -1,6 +1,5 @@
 #!/usr/bin/env php
 <?php
-declare(strict_types=1);
 
 /**
  * WordPress → TrendingTekno CMS importer
@@ -112,6 +111,26 @@ if (!$authorRow) {
     exit(1);
 }
 
+// Optional migration columns/tables (added by 2026_12_15_000005).
+$postColumns = $db->query('SHOW COLUMNS FROM posts')->fetchAll(PDO::FETCH_COLUMN);
+$hasCaptionCols = in_array('thumbnail_alt', $postColumns, true)
+    && in_array('thumbnail_caption', $postColumns, true);
+$hasLegacyTable = (bool) $db->query("SHOW TABLES LIKE 'legacy_redirects'")->fetchColumn();
+if (!$hasCaptionCols) {
+    fwrite(STDOUT, "NOTE: posts.thumbnail_alt/thumbnail_caption missing — run migrations to keep photo captions.\n");
+}
+
+$recordLegacyRedirect = function (string $source, string $target) use ($db, $opts, $hasLegacyTable): void {
+    if ($opts['dry-run'] || !$hasLegacyTable || $source === $target) {
+        return;
+    }
+    $stmt = $db->prepare(
+        'INSERT INTO legacy_redirects (source_path, target_path) VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE target_path = VALUES(target_path)'
+    );
+    $stmt->execute([trim($source, '/'), trim($target, '/')]);
+};
+
 // ── Directories ──────────────────────────────────────────────
 $uploadDir = $ROOT . '/storage/uploads/posts/import';
 $uploadRel = 'storage/uploads/posts/import';
@@ -190,6 +209,14 @@ final class WpClient
 
     private function rawGet(string $url, bool $follow): array
     {
+        // Same-host HTTP source (internal fetch): rewrite https URLs of the
+        // same host to http so image/API fetches avoid a broken TLS chain.
+        if (str_starts_with($this->source, 'http://')) {
+            $httpsSource = 'https://' . substr($this->source, 7);
+            if (str_starts_with($url, $httpsSource)) {
+                $url = $this->source . substr($url, strlen($httpsSource));
+            }
+        }
         $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
@@ -198,11 +225,15 @@ final class WpClient
             CURLOPT_MAXREDIRS      => 5,
             CURLOPT_TIMEOUT        => 120,
             CURLOPT_CONNECTTIMEOUT => 20,
-            CURLOPT_SSL_VERIFYPEER => false,
-            CURLOPT_SSL_VERIFYHOST => false,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_USERAGENT      => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
             CURLOPT_HTTPHEADER      => ['Accept: */*'],
         ]);
+        $caBundle = __DIR__ . '/cacert.pem';
+        if (is_file($caBundle)) {
+            curl_setopt($ch, CURLOPT_CAINFO, $caBundle);
+        }
         if ($this->cookie !== null) {
             curl_setopt($ch, CURLOPT_COOKIE, $this->cookie);
         }
@@ -551,6 +582,38 @@ function generateExcerpt(string $content): string
     return rtrim(mb_substr($text, 0, 177, 'UTF-8')) . '...';
 }
 
+/** Extract Yoast SEO title/description from a WP REST post, if present. */
+function yoastMeta(array $wpPost): array
+{
+    $title = '';
+    $desc  = '';
+    $json  = $wpPost['yoast_head_json'] ?? null;
+    if (is_array($json)) {
+        $title = decodeText((string) ($json['title'] ?? ''));
+        $desc  = decodeText((string) ($json['description'] ?? ''));
+        // Yoast appends " - Site Name" / separator variants; keep as-is:
+        // it is exactly what search engines saw on the old site.
+    }
+    $meta = $wpPost['meta'] ?? null;
+    if (is_array($meta)) {
+        if ($title === '' && !empty($meta['_yoast_wpseo_title'])) {
+            $title = decodeText((string) $meta['_yoast_wpseo_title']);
+        }
+        if ($desc === '' && !empty($meta['_yoast_wpseo_metadesc'])) {
+            $desc = decodeText((string) $meta['_yoast_wpseo_metadesc']);
+        }
+    }
+    if (($title === '' || $desc === '') && !empty($wpPost['yoast_head']) && is_string($wpPost['yoast_head'])) {
+        if ($title === '' && preg_match('/<title>(.*?)<\/title>/is', $wpPost['yoast_head'], $m)) {
+            $title = decodeText($m[1]);
+        }
+        if ($desc === '' && preg_match('/<meta[^>]+name=["\']description["\'][^>]+content=["\'](.*?)["\']/is', $wpPost['yoast_head'], $m)) {
+            $desc = decodeText($m[1]);
+        }
+    }
+    return [$title, $desc];
+}
+
 function categoryColor(string $slug): string
 {
     $colors = ['#0284c7', '#8b5cf6', '#3b82f6', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#f7931a'];
@@ -643,7 +706,7 @@ $insertCategory = $db->prepare(
     'INSERT INTO categories (name, slug, description, color) VALUES (?, ?, ?, ?)'
 );
 
-$resolveCategory = function (array $wpCategory) use (
+$resolveCategoryInner = function (array $wpCategory) use (
     $db,
     $findCategory,
     $insertCategory,
@@ -687,6 +750,16 @@ $resolveCategory = function (array $wpCategory) use (
     $categoriesCreated++;
 
     return $localCategoryCache[$targetSlug] = (int) $db->lastInsertId();
+};
+
+$resolveCategory = function (array $wpCategory) use ($resolveCategoryInner, $categoryMap, $recordLegacyRedirect): int {
+    $id = $resolveCategoryInner($wpCategory);
+    $sourceSlug = (string) ($wpCategory['slug'] ?? '');
+    $targetSlug = $categoryMap[$sourceSlug] ?? $sourceSlug;
+    if ($sourceSlug !== '' && $targetSlug !== '') {
+        $recordLegacyRedirect('category/' . $sourceSlug, 'category/' . $targetSlug);
+    }
+    return $id;
 };
 
 // ── Local tag resolution ─────────────────────────────────────
@@ -746,16 +819,21 @@ $resolveTag = function (array $wpTag) use (
 
 // ── Prepared statements ─────────────────────────────────────
 $findPostBySlug = $db->prepare('SELECT id FROM posts WHERE slug = ? LIMIT 1');
+$captionColsSql = $hasCaptionCols ? ', thumbnail_alt, thumbnail_caption' : '';
+$captionValsSql = $hasCaptionCols ? ', ?, ?' : '';
 $insertPost = $db->prepare(
     'INSERT INTO posts
-        (title, slug, excerpt, content, thumbnail, category_id, author_id, author_type,
+        (title, slug, excerpt, content, thumbnail' . $captionColsSql . ', category_id, author_id, author_type,
          status, views, is_featured, is_trending, reading_time,
          meta_title, meta_description, meta_keywords, published_at, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, ?, ?, ?, ?, ?, ?, ?)'
+     VALUES (?, ?, ?, ?, ?' . $captionValsSql . ', ?, ?, ?, ?, 0, 0, 0, ?, ?, ?, ?, ?, ?, ?)'
 );
+$captionSetSql = $hasCaptionCols
+    ? ', thumbnail_alt = COALESCE(?, thumbnail_alt), thumbnail_caption = COALESCE(?, thumbnail_caption)'
+    : '';
 $updatePost = $db->prepare(
     'UPDATE posts SET
-        title = ?, slug = ?, excerpt = ?, content = ?, thumbnail = COALESCE(?, thumbnail),
+        title = ?, slug = ?, excerpt = ?, content = ?, thumbnail = COALESCE(?, thumbnail)' . $captionSetSql . ',
         category_id = ?, status = ?, reading_time = ?,
         meta_title = ?, meta_description = ?, meta_keywords = ?,
         published_at = ?, updated_at = ?
@@ -821,6 +899,7 @@ foreach ($wpPosts as $wpPost) {
             continue;
         }
         $resolved = $resolveTag(['name' => $extraName, 'slug' => slugify($extraName)]);
+        $recordLegacyRedirect('category/' . slugify($extraName), 'tag/' . slugify($extraName));
         if ($resolved !== 0) {
             $tagIds[$resolved] = $resolved;
         }
@@ -842,8 +921,10 @@ foreach ($wpPosts as $wpPost) {
         $excerpt = generateExcerpt($content);
     }
 
-    // Featured image.
+    // Featured image (+ alt text and caption/credit from WP media).
     $thumbnail = null;
+    $thumbnailAlt = null;
+    $thumbnailCaption = null;
     $featuredId = (int) ($wpPost['featured_media'] ?? 0);
     if ($featuredId > 0) {
         $media = $mediaById[$featuredId] ?? null;
@@ -856,6 +937,10 @@ foreach ($wpPosts as $wpPost) {
         }
         if (!empty($media['source_url'])) {
             $thumbnail = $client->downloadImage((string) $media['source_url']);
+            $alt = decodeText((string) ($media['alt_text'] ?? ''));
+            $thumbnailAlt = $alt !== '' ? mb_substr($alt, 0, 255, 'UTF-8') : null;
+            $caption = decodeText((string) ($media['caption']['rendered'] ?? ''));
+            $thumbnailCaption = $caption !== '' ? $caption : null;
         }
     }
 
@@ -901,8 +986,9 @@ foreach ($wpPosts as $wpPost) {
         'Y-m-d H:i:s',
         strtotime((string) ($wpPost['modified'] ?? $wpPost['date'] ?? 'now')) ?: time()
     );
-    $metaTitle = mb_substr($title, 0, 255, 'UTF-8');
-    $metaDesc  = mb_substr($excerpt, 0, 500, 'UTF-8');
+    [$yoastTitle, $yoastDesc] = yoastMeta($wpPost);
+    $metaTitle = mb_substr($yoastTitle !== '' ? $yoastTitle : $title, 0, 255, 'UTF-8');
+    $metaDesc  = mb_substr($yoastDesc !== '' ? $yoastDesc : $excerpt, 0, 500, 'UTF-8');
 
     // Build a clean keyword list from the tags actually attached to this post.
     $tagNames = [];
@@ -954,12 +1040,13 @@ foreach ($wpPosts as $wpPost) {
         $db->beginTransaction();
 
         if ($existingId > 0) {
-            $updatePost->execute([
+            $updatePost->execute(array_merge([
                 $title,
                 $slug,
                 $excerpt,
                 $content,
                 $thumbnail,
+            ], $hasCaptionCols ? [$thumbnailAlt, $thumbnailCaption] : [], [
                 $categoryId > 0 ? $categoryId : null,
                 'published',
                 $readingTime,
@@ -969,17 +1056,18 @@ foreach ($wpPosts as $wpPost) {
                 $publishedAt,
                 $updatedAt,
                 $existingId,
-            ]);
+            ]));
             $postId = $existingId;
             $stats['updated']++;
             $status = 'updated';
         } else {
-            $insertPost->execute([
+            $insertPost->execute(array_merge([
                 $title,
                 $slug,
                 $excerpt,
                 $content,
                 $thumbnail,
+            ], $hasCaptionCols ? [$thumbnailAlt, $thumbnailCaption] : [], [
                 $categoryId > 0 ? $categoryId : null,
                 $authorId,
                 'admin',
@@ -991,7 +1079,7 @@ foreach ($wpPosts as $wpPost) {
                 $publishedAt,
                 $publishedAt,
                 $updatedAt,
-            ]);
+            ]));
             $postId = (int) $db->lastInsertId();
             $stats['inserted']++;
             $status = 'inserted';
@@ -1061,9 +1149,9 @@ if ($client->errors !== []) {
 $reportFile = $logDir . '/wp-import-' . date('Ymd-His') . '.csv';
 $fh = fopen($reportFile, 'w');
 if ($fh !== false) {
-    fputcsv($fh, ['wp_id', 'slug', 'status', 'category', 'tag_count', 'image_count', 'thumbnail']);
+    fputcsv($fh, ['wp_id', 'slug', 'status', 'category', 'tag_count', 'image_count', 'thumbnail'], ',', '"', '');
     foreach ($report as $row) {
-        fputcsv($fh, $row);
+        fputcsv($fh, $row, ',', '"', '');
     }
     fclose($fh);
     fwrite(STDOUT, "Report: {$reportFile}\n");

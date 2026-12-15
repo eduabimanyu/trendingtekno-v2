@@ -210,7 +210,7 @@
 
                 <!-- Default credentials -->
                 <div class="mt-5 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4">
-                    <p class="text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-3">Default accounts loaded by the seeder:</p>
+                    <p class="text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-3">Seeded accounts (no default password — printed once by <code class="font-mono">php kit db:seed</code>, or set via SEED_*_PASSWORD in .env):</p>
                     <div class="grid grid-cols-3 gap-2 text-xs">
                         <span class="font-medium text-zinc-500">Role</span>
                         <span class="font-medium text-zinc-500">Email</span>
@@ -218,15 +218,15 @@
                         
                         <span class="text-zinc-900 dark:text-zinc-100 font-medium">Super Admin</span>
                         <span class="text-zinc-700 dark:text-zinc-300 font-mono">superadmin@starter.com</span>
-                        <span class="text-zinc-700 dark:text-zinc-300 font-mono">password</span>
+                        <span class="text-zinc-700 dark:text-zinc-300 font-mono">(printed at seed time)</span>
 
                         <span class="text-zinc-900 dark:text-zinc-100 font-medium">Admin</span>
                         <span class="text-zinc-700 dark:text-zinc-300 font-mono">admin@starter.com</span>
-                        <span class="text-zinc-700 dark:text-zinc-300 font-mono">password</span>
+                        <span class="text-zinc-700 dark:text-zinc-300 font-mono">(printed at seed time)</span>
                         
                         <span class="text-zinc-900 dark:text-zinc-100 font-medium">User</span>
                         <span class="text-zinc-700 dark:text-zinc-300 font-mono">alice@example.com</span>
-                        <span class="text-zinc-700 dark:text-zinc-300 font-mono">password</span>
+                        <span class="text-zinc-700 dark:text-zinc-300 font-mono">(printed at seed time)</span>
                     </div>
                 </div>
             </div>

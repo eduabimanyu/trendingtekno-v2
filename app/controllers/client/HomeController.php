@@ -98,6 +98,7 @@ class HomeController extends Controller
             'metaKeys'      => $post['meta_keywords'] ?? '',
             'metaThumb'     => $post['thumbnail'] ? url($post['thumbnail']) : '',
             'ogType'        => 'article',
+            'jsonLd'        => $this->newsArticleJsonLd($post, $settings),
             'post'          => $post,
             'relatedPosts'  => $relatedPosts,
             'trendingPosts' => $trendingPosts,
@@ -243,5 +244,28 @@ class HomeController extends Controller
             'title'    => 'Tentang TrendingTekno',
             'settings' => $settings,
         ]);
+    }
+
+    private function newsArticleJsonLd(array $post, array $settings): string
+    {
+        $published = !empty($post['published_at']) ? date('c', strtotime($post['published_at'])) : null;
+        $modified  = !empty($post['updated_at']) ? date('c', strtotime($post['updated_at'])) : $published;
+        $data = [
+            '@context' => 'https://schema.org',
+            '@type' => 'NewsArticle',
+            'headline' => $post['title'] ?? '',
+            'description' => $post['meta_description'] ?: ($post['excerpt'] ?? ''),
+            'mainEntityOfPage' => canonical_url('post/' . rawurlencode($post['slug'] ?? '')),
+            'author' => ['@type' => 'Person', 'name' => $post['author_name'] ?? 'Redaksi TrendingTekno'],
+            'publisher' => [
+                '@type' => 'Organization',
+                'name' => $settings['site_name'] ?? 'TrendingTekno',
+                'url' => canonical_url(''),
+            ],
+        ];
+        if (!empty($post['thumbnail'])) $data['image'] = [absolute_asset_url($post['thumbnail'])];
+        if ($published) $data['datePublished'] = $published;
+        if ($modified) $data['dateModified'] = $modified;
+        return json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?: '';
     }
 }

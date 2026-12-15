@@ -149,9 +149,9 @@ App.toast('Message here', 'success'); // types: success | error | info
 ## Default Credentials (dev seed)
 | Role        | Email                  | Password |
 |-------------|------------------------|----------|
-| Super Admin | superadmin@starter.com | password |
-| Admin       | admin@starter.com      | password |
-| User        | alice@example.com      | password |
+| Super Admin | superadmin@starter.com | (printed once at seed time; no default) |
+| Admin       | admin@starter.com      | (printed once at seed time; no default) |
+| User        | alice@example.com      | (printed once at seed time; no default) |
 
 ## Rules for code generation
 1. Never hardcode credentials — always use `$_ENV['KEY']`

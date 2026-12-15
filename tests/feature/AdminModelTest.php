@@ -49,7 +49,9 @@ class AdminModelTest extends TestCase
         $admin = $model->findByEmail('admin@starter.com');
 
         $this->assertArrayHasKey('password', $admin);
-        $this->assertTrue(password_verify('password', $admin['password']));
+        // Seed accounts have no known/default password (rotated at seed time).
+        $this->assertNotEmpty($admin['password']);
+        $this->assertFalse(password_verify('password', $admin['password']));
     }
 
     // ── getAll ────────────────────────────────────────────────

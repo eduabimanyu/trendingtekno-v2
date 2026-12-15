@@ -25,6 +25,10 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Local patch artifacts (overlay v3) — instruction file says do not commit
+BACA-DULU-overlay-v3.txt
+patch-v3-overlay.zip
+
 # Dependencies
 vendor/
 node_modules/

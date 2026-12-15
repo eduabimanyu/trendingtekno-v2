@@ -2,6 +2,8 @@
 --  Starter Kit — MySQL Database
 --  Database : starter
 --  Import   : phpMyAdmin > Import > select this file
+--  WARNING  : seeded accounts have NO known password; after a manual
+--             import run `php kit db:seed-passwords` to set/print them.
 --  Version  : 1.1.0
 -- ============================================================
 
@@ -36,13 +38,15 @@ CREATE TABLE `users` (
     UNIQUE KEY `uq_users_email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- plain password: password
+-- Password intentionally unknown (hash of a discarded random secret).
+-- Run `php kit db:seed` / `db:fresh` (auto-rotates + prints passwords once)
+-- or `php kit db:seed-passwords` after a manual import. See README.
 INSERT INTO `users` (`name`, `email`, `password`, `role`, `status`) VALUES
-('Alice Johnson', 'alice@example.com', '$2y$10$UwBbtw7SU2RR5YPq5Moj2eZuHJUfYXP3Fd5QcoYIW65TIveFKIzAC', 'user',   'active'),
-('Bob Smith',     'bob@example.com',   '$2y$10$UwBbtw7SU2RR5YPq5Moj2eZuHJUfYXP3Fd5QcoYIW65TIveFKIzAC', 'user',   'active'),
-('Carol White',   'carol@example.com', '$2y$10$UwBbtw7SU2RR5YPq5Moj2eZuHJUfYXP3Fd5QcoYIW65TIveFKIzAC', 'editor', 'active'),
-('David Lee',     'david@example.com', '$2y$10$UwBbtw7SU2RR5YPq5Moj2eZuHJUfYXP3Fd5QcoYIW65TIveFKIzAC', 'user',   'active'),
-('Eva Brown',     'eva@example.com',   '$2y$10$UwBbtw7SU2RR5YPq5Moj2eZuHJUfYXP3Fd5QcoYIW65TIveFKIzAC', 'user',   'inactive');
+('Alice Johnson', 'alice@example.com', '$2y$10$/PBmyLKjsshsxj2xk.5.4.zAHQmmD0cs.nP1/vGzd2013RTnypc/W', 'user',   'active'),
+('Bob Smith',     'bob@example.com',   '$2y$10$/PBmyLKjsshsxj2xk.5.4.zAHQmmD0cs.nP1/vGzd2013RTnypc/W', 'user',   'active'),
+('Carol White',   'carol@example.com', '$2y$10$/PBmyLKjsshsxj2xk.5.4.zAHQmmD0cs.nP1/vGzd2013RTnypc/W', 'editor', 'active'),
+('David Lee',     'david@example.com', '$2y$10$/PBmyLKjsshsxj2xk.5.4.zAHQmmD0cs.nP1/vGzd2013RTnypc/W', 'user',   'active'),
+('Eva Brown',     'eva@example.com',   '$2y$10$/PBmyLKjsshsxj2xk.5.4.zAHQmmD0cs.nP1/vGzd2013RTnypc/W', 'user',   'inactive');
 
 -- ============================================================
 --  TABLE: admins
@@ -63,9 +67,11 @@ CREATE TABLE `admins` (
     UNIQUE KEY `uq_admins_email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- plain password: password
+-- Password intentionally unknown (hash of a discarded random secret).
+-- Run `php kit db:seed` / `db:fresh` (auto-rotates + prints passwords once)
+-- or `php kit db:seed-passwords` after a manual import. See README.
 INSERT INTO `admins` (`name`, `email`, `password`, `status`) VALUES
-('Admin', 'admin@starter.com', '$2y$10$UwBbtw7SU2RR5YPq5Moj2eZuHJUfYXP3Fd5QcoYIW65TIveFKIzAC', 'active');
+('Admin', 'admin@starter.com', '$2y$10$/PBmyLKjsshsxj2xk.5.4.zAHQmmD0cs.nP1/vGzd2013RTnypc/W', 'active');
 
 -- ============================================================
 --  TABLE: super_admins
@@ -86,9 +92,11 @@ CREATE TABLE `super_admins` (
     UNIQUE KEY `uq_super_admins_email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- plain password: password
+-- Password intentionally unknown (hash of a discarded random secret).
+-- Run `php kit db:seed` / `db:fresh` (auto-rotates + prints passwords once)
+-- or `php kit db:seed-passwords` after a manual import. See README.
 INSERT INTO `super_admins` (`name`, `email`, `password`, `status`) VALUES
-('Super Admin', 'superadmin@starter.com', '$2y$10$UwBbtw7SU2RR5YPq5Moj2eZuHJUfYXP3Fd5QcoYIW65TIveFKIzAC', 'active');
+('Super Admin', 'superadmin@starter.com', '$2y$10$/PBmyLKjsshsxj2xk.5.4.zAHQmmD0cs.nP1/vGzd2013RTnypc/W', 'active');
 
 -- ============================================================
 --  TABLE: sessions

@@ -9,6 +9,7 @@ $categories = [
     'Database' => [
         'db:fresh'          => ['Drop all tables and re-import initial schema', ''],
         'db:seed'           => ['Import database/starter.sql into the database', ''],
+        'db:seed-passwords' => ['Rotate seeded demo-account passwords (after manual SQL import)', ''],
         'migrate'           => ['Run pending migrations', ''],
         'migrate:rollback'  => ['Rollback the last batch of migrations', ''],
     ],

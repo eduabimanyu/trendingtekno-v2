@@ -75,10 +75,13 @@ $shareText = urlencode($p['title'] . ' - TrendingTekno');
 
             <!-- Featured Image -->
             <?php if (!empty($p['thumbnail'])): ?>
-            <div class="rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 shadow-sm">
-                <img src="<?= BASE_URL . '/' . htmlspecialchars($p['thumbnail']) ?>" alt="<?= htmlspecialchars($p['title']) ?>"
+            <figure class="rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 shadow-sm">
+                <img src="<?= BASE_URL . '/' . htmlspecialchars($p['thumbnail']) ?>" alt="<?= htmlspecialchars(!empty($p['thumbnail_alt']) ? $p['thumbnail_alt'] : $p['title']) ?>"
                     class="w-full max-h-[480px] object-cover">
-            </div>
+                <?php if (!empty($p['thumbnail_caption'])): ?>
+                <figcaption class="px-4 py-2 text-xs text-zinc-500 dark:text-zinc-400 bg-white dark:bg-zinc-900"><?= htmlspecialchars($p['thumbnail_caption']) ?></figcaption>
+                <?php endif; ?>
+            </figure>
             <?php endif; ?>
 
             <!-- Article Content (Rich HTML) -->

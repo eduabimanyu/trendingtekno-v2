@@ -164,9 +164,11 @@ Buka **http://localhost:8000** 🎉
 
 | Role | Email | Password |
 |---|---|---|
-| Super Admin | `superadmin@starter.com` | `password` |
-| Admin | `admin@starter.com` | `password` |
-| User | `alice@example.com` | `password` |
+| Super Admin | `superadmin@starter.com` | acak, dicetak sekali saat seed |
+| Admin | `admin@starter.com` | acak, dicetak sekali saat seed |
+| User | `alice@example.com` | acak, dicetak sekali saat seed |
+
+> Password akun seed dirotasi otomatis ke password acak kuat saat `php kit db:seed` / `db:fresh` (dicetak sekali di terminal). Untuk import manual `starter.sql`, jalankan `php kit db:seed-passwords` setelahnya. Override lewat `.env`: `SEED_SUPERADMIN_PASSWORD`, `SEED_ADMIN_PASSWORD`, `SEED_USER_PASSWORD` (min. 12 karakter).
 
 ---
 

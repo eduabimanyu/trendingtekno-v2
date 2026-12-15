@@ -40,6 +40,7 @@ $pageUrl = !empty($canonical)
 <link rel="canonical" href="<?= htmlspecialchars($pageUrl, ENT_QUOTES, 'UTF-8') ?>">
 <meta property="og:url" content="<?= htmlspecialchars($pageUrl, ENT_QUOTES, 'UTF-8') ?>">
 <?php endif; ?>
+<?php if (!empty($jsonLd)): ?><script type="application/ld+json"><?= $jsonLd ?></script><?php endif; ?>
 <meta property="og:type" content="<?= htmlspecialchars($ogType ?? 'website', ENT_QUOTES, 'UTF-8') ?>">
 <?php if (!empty($metaThumb)): ?>
 <meta property="og:image" content="<?= htmlspecialchars($metaThumb) ?>">

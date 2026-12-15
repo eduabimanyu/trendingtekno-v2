@@ -2,6 +2,9 @@
 
 Output::info('Seeding database from database/starter.sql ...');
 
+require_once (defined('KIT_ROOT') ? KIT_ROOT : dirname(__DIR__, 3))
+    . '/kit_src/Support_tmp/SeedPasswords.php';
+
 $sqlPath = defined('KIT_ROOT') ? KIT_ROOT . '/database/starter.sql' : dirname(__DIR__, 2) . '/database/starter.sql';
 $sql = file_get_contents($sqlPath);
 if (!$sql) {
@@ -22,8 +25,9 @@ try {
     $pdo->exec('CREATE DATABASE IF NOT EXISTS `' . DB_NAME . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
     $pdo->exec('USE `' . DB_NAME . '`');
     $pdo->exec($sql);
+    SeedPasswords::rotate($pdo);
     Output::success('Database "' . DB_NAME . '" seeded successfully.');
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     Output::error('Seed failed: ' . $e->getMessage());
     exit(1);
 }
