@@ -32,11 +32,18 @@ class SettingController extends Controller
             'social_twitter'   => 'social',
             'social_instagram' => 'social',
             'social_youtube'   => 'social',
+            'theme_template'   => 'system',
         ];
 
         foreach ($schema as $key => $group) {
             if (isset($_POST[$key])) {
                 $val = trim($_POST[$key]);
+
+                // Whitelist nilai template tema
+                if ($key === 'theme_template' && !in_array($val, ['default', 'red-black'], true)) {
+                    $val = 'default';
+                }
+
                 $settingModel->set($key, $val, $group);
             }
         }

@@ -1,6 +1,29 @@
+<?php
+// ── Template tema portal (site_settings.theme_template) ────────
+// 'default' | 'red-black' — dipilih di Admin → Pengaturan Situs.
+$themeTemplate = function_exists('theme_template') ? theme_template() : 'default';
+$isRedBlack    = ($themeTemplate === 'red-black');
+
+// Palet merah dipaksa sebagai aksen utama saat template merah-hitam aktif
+// (menimpa $tailwindConfig dari layout: admin=indigo, superadmin=violet).
+if ($isRedBlack) {
+    $tailwindConfig = ['DEFAULT' => '#dc2626', 'hover' => '#b91c1c'];
+
+    // Skala merah Tailwind — menggantikan skala blue/indigo/violet per shade.
+    $redPalette = [
+        '50'  => '#fef2f2', '100' => '#fee2e2', '200' => '#fecaca', '300' => '#fca5a5',
+        '400' => '#f87171', '500' => '#ef4444', '600' => '#dc2626', '700' => '#b91c1c',
+        '800' => '#991b1b', '900' => '#7f1d1d', '950' => '#450a0a',
+    ];
+}
+?>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#18181b">
+<?php if ($isRedBlack): ?>
+<script>document.documentElement.classList.add('theme-redblack');</script>
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/theme-redblack.css">
+<?php endif; ?>
 <meta name="csrf-token" content="<?= defined('CSRF_TOKEN') ? CSRF_TOKEN : '' ?>">
 <title><?= htmlspecialchars($title ?? APP_NAME) ?></title>
 <meta name="description" content="<?= htmlspecialchars($metaDesc ?? 'TrendingTekno - Portal Berita & Tren Teknologi Terkini') ?>">
@@ -100,7 +123,16 @@ $pageUrl = !empty($canonical)
                     display: ['"Plus Jakarta Sans"', 'sans-serif'],
                     dmsans: ['"DM Sans"', 'sans-serif'],
                 },
-                <?php if (!empty($tailwindConfig)): ?>
+                <?php if ($isRedBlack): ?>
+                // Template Merah-Hitam: semua aksen blue/indigo/violet diarahkan
+                // ke skala merah agar konsisten di seluruh halaman.
+                colors: {
+                    primary: <?= json_encode($tailwindConfig) ?>,
+                    blue:    <?= json_encode($redPalette) ?>,
+                    indigo:  <?= json_encode($redPalette) ?>,
+                    violet:  <?= json_encode($redPalette) ?>
+                }
+                <?php elseif (!empty($tailwindConfig)): ?>
                 colors: { primary: <?= json_encode($tailwindConfig) ?> }
                 <?php endif; ?>
             }

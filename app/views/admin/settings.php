@@ -165,19 +165,69 @@ $s = $settings ?? [];
         <div x-show="tab === 'system'" class="space-y-5" style="display:none">
             <div class="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 space-y-5 shadow-xs">
                 <div class="border-b border-zinc-100 dark:border-zinc-800 pb-3">
-                    <h3 class="text-sm font-bold font-heading text-zinc-900 dark:text-zinc-100">Preferensi Antarmuka Admin</h3>
-                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Pengaturan tampilan dashboard kerja redaksi.</p>
+                    <h3 class="text-sm font-bold font-heading text-zinc-900 dark:text-zinc-100">Template Tema Portal</h3>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Pilih gaya warna aksen untuk seluruh halaman (publik & panel admin). Mode gelap/terang tetap mengikuti tombol di bawah.</p>
                 </div>
 
-                <div class="flex items-center justify-between py-2">
-                    <div>
-                        <p class="text-sm font-medium text-zinc-900 dark:text-zinc-100">Mode Gelap (Dark Mode)</p>
-                        <p class="text-xs text-zinc-400 mt-0.5">Ubah tema antarmuka antara terang dan gelap</p>
+                <?php $currentTheme = $s['theme_template'] ?? 'default'; ?>
+                <div class="grid sm:grid-cols-2 gap-4" x-data="{ pick: '<?= htmlspecialchars($currentTheme) ?>' }">
+                    <!-- Default -->
+                    <label class="cursor-pointer">
+                        <input type="radio" name="theme_template" value="default" class="peer sr-only" x-model="pick"
+                            <?= $currentTheme === 'default' ? 'checked' : '' ?>>
+                        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 transition peer-checked:ring-2 peer-checked:ring-blue-600 peer-checked:border-blue-600 hover:border-zinc-300 dark:hover:border-zinc-600">
+                            <div class="rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-700 mb-3 flex h-16">
+                                <div class="w-1/4 bg-zinc-100 dark:bg-zinc-800 p-1.5 space-y-1">
+                                    <div class="h-1.5 w-full rounded bg-blue-600"></div>
+                                    <div class="h-1.5 w-3/4 rounded bg-zinc-300 dark:bg-zinc-600"></div>
+                                    <div class="h-1.5 w-2/3 rounded bg-zinc-300 dark:bg-zinc-600"></div>
+                                </div>
+                                <div class="flex-1 bg-white dark:bg-zinc-900 p-1.5 space-y-1">
+                                    <div class="h-1.5 w-1/2 rounded bg-blue-600"></div>
+                                    <div class="h-1.5 w-full rounded bg-zinc-200 dark:bg-zinc-700"></div>
+                                    <div class="h-1.5 w-4/5 rounded bg-zinc-200 dark:bg-zinc-700"></div>
+                                </div>
+                            </div>
+                            <p class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Default</p>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Aksen indigo/biru di atas basis terang atau gelap.</p>
+                        </div>
+                    </label>
+
+                    <!-- Merah-Hitam -->
+                    <label class="cursor-pointer">
+                        <input type="radio" name="theme_template" value="red-black" class="peer sr-only" x-model="pick"
+                            <?= $currentTheme === 'red-black' ? 'checked' : '' ?>>
+                        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 transition peer-checked:ring-2 peer-checked:ring-red-600 peer-checked:border-red-600 hover:border-zinc-300 dark:hover:border-zinc-600">
+                            <div class="rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-700 mb-3 flex h-16 bg-zinc-950">
+                                <div class="w-1/4 bg-zinc-900 p-1.5 space-y-1">
+                                    <div class="h-1.5 w-full rounded bg-red-600"></div>
+                                    <div class="h-1.5 w-3/4 rounded bg-zinc-700"></div>
+                                    <div class="h-1.5 w-2/3 rounded bg-zinc-700"></div>
+                                </div>
+                                <div class="flex-1 bg-zinc-950 p-1.5 space-y-1">
+                                    <div class="h-1.5 w-1/2 rounded bg-red-600"></div>
+                                    <div class="h-1.5 w-full rounded bg-zinc-800"></div>
+                                    <div class="h-1.5 w-4/5 rounded bg-zinc-800"></div>
+                                </div>
+                            </div>
+                            <p class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Merah-Hitam</p>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Aksen merah <span class="font-mono">#dc2626</span> di atas basis hitam.</p>
+                        </div>
+                    </label>
+                </div>
+                <p class="text-xs text-zinc-400">Perubahan berlaku setelah halaman dimuat ulang.</p>
+
+                <div class="pt-4 border-t border-zinc-100 dark:border-zinc-800">
+                    <div class="flex items-center justify-between py-2">
+                        <div>
+                            <p class="text-sm font-medium text-zinc-900 dark:text-zinc-100">Mode Gelap (Dark Mode)</p>
+                            <p class="text-xs text-zinc-400 mt-0.5">Ubah tema antarmuka antara terang dan gelap</p>
+                        </div>
+                        <button type="button" onclick="Theme.toggle()"
+                            class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition">
+                            Ganti Tema
+                        </button>
                     </div>
-                    <button type="button" onclick="Theme.toggle()"
-                        class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition">
-                        Ganti Tema
-                    </button>
                 </div>
 
                 <div class="pt-4 border-t border-zinc-100 dark:border-zinc-800 text-xs text-zinc-400 space-y-1">

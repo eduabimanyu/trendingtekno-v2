@@ -1,0 +1,48 @@
+/* ============================================================
+   theme-redblack.css — Template Merah-Hitam (TrendingTekno CMS)
+   Diaktifkan oleh <html class="theme-redblack"> dari shared/head.php.
+   Tugas: menimpa warna hardcoded (inline style / atribut SVG)
+   yang tidak bisa dijangkau oleh Tailwind config.
+   ============================================================ */
+
+/* ── 1. Warna hardcoded di chart dashboard admin ──────────────
+   Bar tren publikasi & sparkline memakai #6366f1 / #818cf8
+   (indigo) secara inline. Arahkan ke merah. */
+.theme-redblack [style*="#6366f1"] {
+    background-color: #dc2626 !important;
+}
+
+.theme-redblack [style*="#818cf8"] {
+    background-color: #ef4444 !important;
+}
+
+/* SVG stroke (sparkline/line chart) — atribut stroke bisa
+   ditimpa CSS tanpa !important, tapi tetap aman pakai !important */
+.theme-redblack [stroke="#6366f1"] { stroke: #dc2626 !important; }
+.theme-redblack [stroke="#818cf8"] { stroke: #ef4444 !important; }
+.theme-redblack [stroke="#7C3AED"] { stroke: #dc2626 !important; }
+.theme-redblack [stroke="#6D28D9"] { stroke: #b91c1c !important; }
+
+/* Donut/line chart: warna aksen indigo/violet pada SVG */
+.theme-redblack [fill="#6366f1"] { fill: #dc2626 !important; }
+.theme-redblack [fill="#7C3AED"] { fill: #dc2626 !important; }
+
+/* ── 2. Toast info (js/app.js) ────────────────────────────────
+   Gradient info dibuat via inline style `background: linear-gradient(...)`,
+   jadi ditimpa lewat attribute selector + !important. */
+.theme-redblack [style*="linear-gradient"][style*="#6366f1"] {
+    background-image: linear-gradient(to right, #dc2626, #991b1b) !important;
+}
+
+/* ── 3. Aksen tambahan untuk nuansa merah-hitam ───────────────
+   Gradien banner/hero sudah otomatis merah lewat remap palet
+   blue/indigo/violet di Tailwind config (shared/head.php). */
+.theme-redblack ::selection {
+    background: #dc2626;
+    color: #fff;
+}
+
+/* ── 4. Keamanan kontras ──────────────────────────────────────
+   Badge status (emerald/amber/red) sengaja TIDAK diubah agar
+   makna status tetap terbaca — hanya aksen navigasi/brand yang
+   menjadi merah. */

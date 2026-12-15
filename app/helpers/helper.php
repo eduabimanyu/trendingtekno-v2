@@ -34,6 +34,31 @@ function app_url(): string
 }
 
 /**
+ * Template tema portal dari site_settings ('default' | 'red-black').
+ * Dipakai shared/head.php — aman dipanggil walau DB gagal (fallback 'default').
+ */
+function theme_template(): string
+{
+    static $cached = null;
+    if ($cached !== null) {
+        return $cached;
+    }
+
+    $cached = 'default';
+    try {
+        if (!class_exists('SiteSetting')) {
+            require_once dirname(__DIR__) . '/models/SiteSetting.php';
+        }
+        $value = (new SiteSetting())->get('theme_template', 'default');
+        $cached = ($value === 'red-black') ? 'red-black' : 'default';
+    } catch (Throwable $e) {
+        $cached = 'default';
+    }
+
+    return $cached;
+}
+
+/**
  * Build an absolute URL for a given path (e.g. url('post/my-article'))
  */
 function url(string $path = ''): string
